@@ -1,0 +1,24 @@
+{
+  "name": "Calendário de Gentilezas",
+  "short_name": "Gentilezas",
+  "description": "Calendário anual de ações de carinho e gratidão para entregadores, coletores e comunidade.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF3EE",
+  "theme_color": "#B87A73",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
