@@ -61,6 +61,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
       position: sticky;
       top: 0;
       background: rgba(250, 243, 238, 0.92);
@@ -69,23 +70,42 @@
       z-index: 40;
     }
 
+    .brand {
+      min-width: 0;
+      flex: 1;
+    }
+
     .brand h1 {
-      font-size: 1.35rem;
+      font-size: 1.32rem;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--primary-dark);
     }
 
     .brand p {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--text-muted);
       margin-top: 2px;
+      line-height: 1.32;
+    }
+
+    .version-pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(184, 122, 115, 0.14);
+      color: var(--primary-dark);
+      font-size: 0.68rem;
+      font-weight: 700;
+      vertical-align: middle;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-shrink: 0;
     }
 
     .done-edit-btn {
@@ -113,13 +133,19 @@
       width: 42px;
       height: 42px;
       border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.85);
       background: linear-gradient(145deg, #FCEFE8, #F2D7CB);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.3rem;
       box-shadow: 0 4px 10px rgba(184, 122, 115, 0.18);
-      border: 1px solid rgba(255,255,255,0.8);
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .header-icon:active {
+      transform: scale(0.9) rotate(-8deg);
     }
 
     main {
@@ -235,7 +261,6 @@
       color: var(--primary-dark);
     }
 
-    /* Floating Tile Wrapper for Jiggle + Minus Badge */
     .day-float-wrap {
       position: absolute;
       width: 60px;
@@ -288,33 +313,15 @@
       pointer-events: none;
     }
 
-    /* Color themes */
-    .day-float.theme-rose {
-      background: linear-gradient(145deg, #D99B8E 0%, #B87A73 60%, #9E635C 100%);
-    }
-    .day-float.theme-caramel {
-      background: linear-gradient(145deg, #E2B38D 0%, #C98E62 60%, #AE7247 100%);
-    }
-    .day-float.theme-sage {
-      background: linear-gradient(145deg, #97C2A6 0%, #6E9E82 65%, #558268 100%);
-    }
-    .day-float.theme-lavender {
-      background: linear-gradient(145deg, #BFA8D1 0%, #9B80B3 65%, #7F6396 100%);
-    }
-    .day-float.theme-amber {
-      background: linear-gradient(145deg, #E8C57B 0%, #CFA24A 65%, #B08532 100%);
-    }
-    .day-float.theme-sky {
-      background: linear-gradient(145deg, #9EC1D9 0%, #719CB8 65%, #567F9C 100%);
-    }
+    .day-float.theme-rose { background: linear-gradient(145deg, #D99B8E 0%, #B87A73 60%, #9E635C 100%); }
+    .day-float.theme-caramel { background: linear-gradient(145deg, #E2B38D 0%, #C98E62 60%, #AE7247 100%); }
+    .day-float.theme-sage { background: linear-gradient(145deg, #97C2A6 0%, #6E9E82 65%, #558268 100%); }
+    .day-float.theme-lavender { background: linear-gradient(145deg, #BFA8D1 0%, #9B80B3 65%, #7F6396 100%); }
+    .day-float.theme-amber { background: linear-gradient(145deg, #E8C57B 0%, #CFA24A 65%, #B08532 100%); }
+    .day-float.theme-sky { background: linear-gradient(145deg, #9EC1D9 0%, #719CB8 65%, #567F9C 100%); }
+    .day-float.done { background: linear-gradient(145deg, #8EC2A2 0%, #6E9E82 65%, #558268 100%); }
 
-    .day-float.done {
-      background: linear-gradient(145deg, #8EC2A2 0%, #6E9E82 65%, #558268 100%);
-    }
-
-    .day-float:active {
-      transform: scale(0.92);
-    }
+    .day-float:active { transform: scale(0.92); }
 
     .day-float .num {
       font-size: 1.05rem;
@@ -338,7 +345,6 @@
       -webkit-box-orient: vertical;
     }
 
-    /* Minus button shown in delete mode (iOS style) */
     .minus-badge {
       display: none;
       position: absolute;
@@ -361,9 +367,7 @@
       padding-bottom: 2px;
     }
 
-    body.delete-mode .minus-badge {
-      display: flex;
-    }
+    body.delete-mode .minus-badge { display: flex; }
 
     .delete-hint {
       display: none;
@@ -374,9 +378,7 @@
       font-weight: 600;
     }
 
-    body.delete-mode .delete-hint {
-      display: block;
-    }
+    body.delete-mode .delete-hint { display: block; }
 
     .section-list {
       margin-top: 22px;
@@ -416,9 +418,7 @@
       flex-shrink: 0;
     }
 
-    .event-body {
-      flex: 1;
-    }
+    .event-body { flex: 1; }
 
     .event-meta {
       display: flex;
@@ -454,6 +454,32 @@
       color: var(--text);
     }
 
+    .cache-footer {
+      margin-top: 18px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(184, 122, 115, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .refresh-cache-btn {
+      padding: 7px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(184, 122, 115, 0.3);
+      background: #FFFFFF;
+      color: var(--primary-dark);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -484,15 +510,9 @@
       cursor: pointer;
     }
 
-    .tab-btn.active {
-      color: var(--primary-dark);
-    }
+    .tab-btn.active { color: var(--primary-dark); }
+    .tab-btn span.ico { font-size: 1.3rem; }
 
-    .tab-btn span.ico {
-      font-size: 1.3rem;
-    }
-
-    /* Bottom Sheet Modal (View & Edit) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -505,9 +525,7 @@
       z-index: 100;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .sheet {
       background: var(--surface);
@@ -565,11 +583,6 @@
       cursor: pointer;
     }
 
-    .edit-pencil-btn:active {
-      transform: scale(0.92);
-      background: var(--accent-soft);
-    }
-
     .sheet h2 {
       font-size: 1.25rem;
       color: var(--primary-dark);
@@ -584,10 +597,7 @@
       white-space: pre-wrap;
     }
 
-    .sheet-actions {
-      display: flex;
-      gap: 10px;
-    }
+    .sheet-actions { display: flex; gap: 10px; }
 
     .btn-primary, .btn-secondary {
       flex: 1;
@@ -599,25 +609,11 @@
       cursor: pointer;
     }
 
-    .btn-primary {
-      background: var(--primary);
-      color: #FFFFFF;
-    }
+    .btn-primary { background: var(--primary); color: #FFFFFF; }
+    .btn-primary.done { background: var(--done); }
+    .btn-secondary { background: var(--surface-soft); color: var(--text); }
 
-    .btn-primary.done {
-      background: var(--done);
-    }
-
-    .btn-secondary {
-      background: var(--surface-soft);
-      color: var(--text);
-    }
-
-    /* Form styles inside Edit/Create Sheet */
-    .form-group {
-      margin-bottom: 12px;
-    }
-
+    .form-group { margin-bottom: 12px; }
     .form-group label {
       display: block;
       font-size: 0.78rem;
@@ -625,16 +621,8 @@
       color: var(--primary-dark);
       margin-bottom: 5px;
     }
-
-    .form-row {
-      display: flex;
-      gap: 10px;
-    }
-
-    .form-row .form-group {
-      flex: 1;
-    }
-
+    .form-row { display: flex; gap: 10px; }
+    .form-row .form-group { flex: 1; }
     .form-control {
       width: 100%;
       padding: 11px 13px;
@@ -646,39 +634,17 @@
       font-size: 0.92rem;
       outline: none;
     }
-
-    .form-control:focus {
-      border-color: var(--primary);
-      background: #FFFFFF;
-    }
-
-    textarea.form-control {
-      min-height: 92px;
-      resize: vertical;
-      line-height: 1.4;
-    }
-
-    .color-picker {
-      display: flex;
-      gap: 10px;
-      padding-top: 2px;
-    }
-
+    textarea.form-control { min-height: 92px; resize: vertical; line-height: 1.4; }
+    .color-picker { display: flex; gap: 10px; padding-top: 2px; }
     .color-swatch {
       width: 34px;
       height: 34px;
       border-radius: 50%;
       border: 2.5px solid transparent;
       cursor: pointer;
-      transition: transform 0.14s ease;
     }
+    .color-swatch.selected { border-color: var(--text); transform: scale(1.12); }
 
-    .color-swatch.selected {
-      border-color: var(--text);
-      transform: scale(1.12);
-    }
-
-    /* iOS-style Alert Dialog for Deletion */
     .alert-backdrop {
       position: fixed;
       inset: 0;
@@ -691,11 +657,7 @@
       padding: 24px;
       z-index: 200;
     }
-
-    .alert-backdrop.open {
-      display: flex;
-    }
-
+    .alert-backdrop.open { display: flex; }
     .ios-alert {
       width: 100%;
       max-width: 280px;
@@ -705,92 +667,13 @@
       text-align: center;
       box-shadow: 0 18px 40px rgba(0,0,0,0.28);
     }
-
-    .ios-alert-body {
-      padding: 20px 16px 18px;
-    }
-
-    .ios-alert-title {
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #1C1C1E;
-      margin-bottom: 6px;
-    }
-
-    .ios-alert-msg {
-      font-size: 0.84rem;
-      color: #3A3A3C;
-      line-height: 1.35;
-    }
-
-    .ios-alert-buttons {
-      display: flex;
-      border-top: 0.5px solid rgba(60, 60, 67, 0.2);
-    }
-
-    .ios-alert-btn {
-      flex: 1;
-      padding: 12px 8px;
-      border: none;
-      background: transparent;
-      font-size: 1.02rem;
-      cursor: pointer;
-    }
-
-    .ios-alert-btn:first-child {
-      border-right: 0.5px solid rgba(60, 60, 67, 0.2);
-      color: #007AFF;
-      font-weight: 400;
-    }
-
-    .ios-alert-btn.destructive {
-      color: #FF3B30;
-      font-weight: 600;
-    }
-
-
-    .version-pill {
-      display: inline-block;
-      margin-left: 6px;
-      padding: 2px 7px;
-      border-radius: 99px;
-      background: rgba(184, 122, 115, 0.14);
-      color: var(--primary-dark);
-      font-size: 0.68rem;
-      font-weight: 700;
-      vertical-align: middle;
-    }
-
-    .cache-footer {
-      margin-top: 18px;
-      padding: 12px 14px;
-      border-radius: 16px;
-      background: var(--surface-soft);
-      border: 1px solid rgba(184, 122, 115, 0.16);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .refresh-cache-btn {
-      padding: 7px 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(184, 122, 115, 0.3);
-      background: #FFFFFF;
-      color: var(--primary-dark);
-      font-size: 0.76rem;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .refresh-cache-btn:active {
-      transform: scale(0.96);
-      background: var(--accent-soft);
-    }
+    .ios-alert-body { padding: 20px 16px 18px; }
+    .ios-alert-title { font-size: 1.05rem; font-weight: 700; color: #1C1C1E; margin-bottom: 6px; }
+    .ios-alert-msg { font-size: 0.84rem; color: #3A3A3C; line-height: 1.35; }
+    .ios-alert-buttons { display: flex; border-top: 0.5px solid rgba(60, 60, 67, 0.2); }
+    .ios-alert-btn { flex: 1; padding: 12px 8px; border: none; background: transparent; font-size: 1.02rem; cursor: pointer; }
+    .ios-alert-btn:first-child { border-right: 0.5px solid rgba(60, 60, 67, 0.2); color: #007AFF; font-weight: 400; }
+    .ios-alert-btn.destructive { color: #FF3B30; font-weight: 600; }
 
     .hidden { display: none !important; }
   </style>
@@ -799,12 +682,12 @@
 
   <header>
     <div class="brand">
-      <h1>Calendário de Gentilezas <span class="version-pill">v3</span></h1>
-      <p>Pequenos gestos ao longo de 2026</p>
+      <h1>Calendário de Gentilezas <span class="version-pill">v4</span></h1>
+      <p id="header-quote">Pequenos gestos mudam o dia de quem está na rua.</p>
     </div>
     <div class="header-actions">
       <button class="done-edit-btn" id="exit-delete-btn">Concluir</button>
-      <div class="header-icon">🎁</div>
+      <button class="header-icon" id="gift-quote-btn" type="button" title="Trocar frase de gentileza" aria-label="Trocar frase de gentileza">🎁</button>
     </div>
   </header>
 
@@ -813,7 +696,7 @@
       <div class="calendar-card">
         <div class="month-nav">
           <button class="nav-btn" id="prev-month" aria-label="Mês anterior">‹</button>
-          <div class="month-title" id="month-title">Janeiro 2026</div>
+          <div class="month-title" id="month-title">Dezembro 2026</div>
           <button class="nav-btn" id="next-month" aria-label="Próximo mês">›</button>
         </div>
 
@@ -830,12 +713,12 @@
     </div>
 
     <div id="view-all" class="hidden">
-      <div class="section-title" style="margin-bottom: 10px;">Todas as Gentilezas de 2026</div>
+      <div class="section-title" style="margin-bottom: 10px;">Todas as Gentilezas</div>
       <div class="section-list" id="all-list" style="margin-top:0;"></div>
     </div>
 
     <div id="view-tips" class="hidden">
-      <div class="section-title">Dica de Ouro para a Garagem</div>
+      <div class="section-title">Dicas</div>
       <div class="tip-card">
         <strong>🌧️ Dias de chuva muito forte:</strong><br/>
         Deixar capas de chuva descartáveis baratinhas junto com os lanches faz os entregadores de moto lembrarem de você o ano inteiro.
@@ -845,17 +728,10 @@
         • <strong>Criar:</strong> toque em qualquer dia vazio para adicionar uma nova gentileza.<br/>
         • <strong>Editar:</strong> abra uma data e toque no ícone de lápis ✏️.<br/>
         • <strong>Excluir:</strong> segure o dedo por um instante sobre um quadrado colorido e toque no ícone <strong>−</strong>.
-        <div class="cache-footer">
-        <div>
-          <div><strong>Versão atual:</strong> v3 (cache local)</div>
-          <div id="cache-status">Suas datas salvas são preservadas.</div>
-        </div>
-        <button type="button" class="refresh-cache-btn" id="force-refresh-btn">🔄 Atualizar app</button>
       </div>
-    </div>
       <div class="cache-footer">
         <div>
-          <div><strong>Versão atual:</strong> v3 (cache local)</div>
+          <div><strong>Versão atual:</strong> v4 (cache local)</div>
           <div id="cache-status">Suas datas salvas são preservadas.</div>
         </div>
         <button type="button" class="refresh-cache-btn" id="force-refresh-btn">🔄 Atualizar app</button>
@@ -874,7 +750,7 @@
     </button>
     <button class="tab-btn" data-tab="tips">
       <span class="ico">💡</span>
-      <span>Dica de Ouro</span>
+      <span>Dicas</span>
     </button>
   </nav>
 
@@ -883,7 +759,6 @@
     <div class="sheet">
       <div class="sheet-handle"></div>
 
-      <!-- View Mode -->
       <div id="sheet-view-mode">
         <div class="sheet-top-row">
           <span class="sheet-badge" id="m-badge"></span>
@@ -897,7 +772,6 @@
         </div>
       </div>
 
-      <!-- Edit / Create Mode -->
       <div id="sheet-edit-mode" class="hidden">
         <h2 id="form-heading" style="margin-bottom: 14px;">Editar Gentileza</h2>
 
@@ -947,7 +821,7 @@
     </div>
   </div>
 
-  <!-- iOS-style Delete Confirmation Alert (Cancelar à esquerda, Deletar em vermelho à direita) -->
+  <!-- iOS-style Delete Confirmation Alert -->
   <div class="alert-backdrop" id="delete-alert">
     <div class="ios-alert">
       <div class="ios-alert-body">
@@ -967,38 +841,110 @@
       "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
     ];
 
-    const DEFAULT_EVENTS = [
-      { id: "jan-31", month: 0, day: 31, short: "Solidar.", color: "rose", icon: "🥤", place: "Na garagem", title: "Dia da Solidariedade", desc: "Caixa térmica com garrafinhas de água gelada, isotônicos ou sucos de caixinha e pacotinhos de salgadinho/biscoito para entregadores e coletores enfrentarem o calorão." },
-      { id: "mar-08", month: 2, day: 8, short: "Mulher", color: "rose", icon: "🌷", place: "Na garagem e administração", title: "Dia da Mulher", desc: "Um mimo (bombom ou cartão) para as entregadoras mulheres e funcionárias da administração. Para doar fora: kits de absorventes e itens de higiene pessoal para abrigos de mulheres ou centros de assistência social (CRAS)." },
-      { id: "abr-04", month: 3, day: 4, short: "Animais", color: "caramel", icon: "🐾", place: "Para doar fora", title: "Dia dos Animais de Rua", desc: "Levar sacos de ração ou petiscos para um abrigo de animais ou protetor independente da sua cidade." },
-      { id: "abr-05", month: 3, day: 5, short: "Páscoa", color: "rose", icon: "🍫", place: "Na garagem e para os coletores", title: "Páscoa", desc: "Cestinhas com caixas de bombom ou saquinhos com chocolates variados para entregadores, coletores e administração." },
-      { id: "mai-10", month: 4, day: 10, short: "Mães", color: "rose", icon: "💝", place: "Na garagem e administração", title: "Dia das Mães", desc: "Lembrancinha doce para as mulheres da administração e entregadoras. Para doar fora: fraldas, roupinhas ou itens de enxoval para projetos de apoio a gestantes carentes." },
-      { id: "jun-20", month: 5, day: 20, short: "Inverno", color: "rose", icon: "☕", place: "Na garagem", title: "Início do Inverno & Campanha do Agasalho", desc: "Garrafa térmica com café quente, chá ou chocolate quente, acompanhada de bolachinhas (ótimo para as manhãs frias dos coletores e entregadores). Para doar fora: separar casacos, meias e cobertores para pontos de coleta da cidade ou abrigos de animais." },
-      { id: "jul-19", month: 6, day: 19, short: "Caridade", color: "caramel", icon: "🧺", place: "Para doar fora", title: "Dia Nacional da Caridade", desc: "Data perfeita para fazer compras no mercado e entregar cestas básicas ou itens de limpeza em uma ONG local." },
-      { id: "ago-09", month: 7, day: 9, short: "Pais", color: "rose", icon: "🧁", place: "Na garagem e administração", title: "Dia dos Pais", desc: "Um lanchinho especial ou doce para os entregadores, coletores e equipe masculina da administração." },
-      { id: "ago-19", month: 7, day: 19, short: "Rua", color: "caramel", icon: "💧", place: "Para doar fora", title: "População em Situação de Rua", desc: "Entregar água, kits de higiene (escova, pasta, sabonete) ou marmitas para projetos que atendem pessoas na rua." },
-      { id: "out-01", month: 9, day: 1, short: "Idoso", color: "caramel", icon: "🍰", place: "Para doar fora", title: "Dia do Idoso", desc: "Visitar ou deixar uma doação de fraldas geriátricas, hidratantes ou bolos para um lar de idosos da região." },
-      { id: "out-04", month: 9, day: 4, short: "Animais", color: "caramel", icon: "🐶", place: "Para doar fora", title: "Dia dos Animais", desc: "Doação de ração, produtos de limpeza ou remédios para abrigos de cães e gatos." },
-      { id: "out-12", month: 9, day: 12, short: "Crianças", color: "caramel", icon: "🧸", place: "Para doar fora", title: "Dia das Crianças", desc: "Comprar brinquedos, livros infantis ou montar saquinhos de doces para instituições infantis." },
-      { id: "nov-20", month: 10, day: 20, short: "Consc.", color: "caramel", icon: "📚", place: "Para doar fora", title: "Consciência Negra", desc: "Doar livros de autores negros para bibliotecas comunitárias ou apoiar financeiramente algum projeto cultural periférico." },
-      { id: "dez-01", month: 11, day: 1, short: "Doar", color: "caramel", icon: "💛", place: "Para doar fora", title: "Dia de Doar", desc: "Escolher uma causa que você gosta e fazer uma doação (financeira ou de mantimentos)." },
-      { id: "dez-25", month: 11, day: 25, short: "Natal", color: "rose", icon: "🎄", place: "Na garagem, coletores e administração", title: "Natal", desc: "A sua mesa especial de Natal na garagem, cestas com panetones/refrigerantes para os coletores da prefeitura e uma cesta para a administração do condomínio." }
+    const KINDNESS_QUOTES = [
+      "Um copo de água gelada no calor vale mais que pressa.",
+      "Quem cuida de quem entrega ilumina a rua inteira.",
+      "Gentileza não pesa na sacola, mas fica na memória.",
+      "Um sorriso na garagem transforma uma rota cansativa.",
+      "Pequenos gestos provam que ninguém trabalha invisível.",
+      "Obrigado por chegar até aqui, faça chuva ou faça sol.",
+      "Um café quente nas manhãs frias é abraço em forma de cuidado.",
+      "A bondade que vai na entrega sempre encontra um caminho de volta.",
+      "Às vezes, um bilhete curto salva o humor de quem está na moto.",
+      "Respeito no portão é a primeira forma de hospitalidade.",
+      "Cada gentileza semeada hoje vira memória boa amanhã.",
+      "Quem serve com calma ensina o ritmo verdadeiro do afeto.",
+      "Um lanche simples pode ser o respiro que faltava no turno.",
+      "Cuidar da vizinhança começa por quem atravessa a cidade por ela.",
+      "Gratitude dita em voz alta encurta qualquer distância.",
+      "A chuva passa; o gesto de acolher fica para o ano inteiro.",
+      "Uma caixa organizada na garagem diz: 'você é bem-vindo aqui'.",
+      "Ser gentil é escolher enxergar a pessoa por trás do capacete.",
+      "Menos pressa, mais escuta, sempre mais cuidado.",
+      "O mundo fica mais leve quando alguém guarda um mimo extra.",
+      "Um 'bom trabalho' sincero pesa tanto quanto um presente.",
+      "Compartilhar o pouco com carinho multiplica o sentido do dia.",
+      "Quem acolhe no portão ensina gentileza pelo exemplo.",
+      "Pausa para hidratar também é um ato de amor ao próximo.",
+      "Nenhuma bondade é pequena demais quando feita de coração.",
+      "Um doce no fim da tarde adoça até o trânsito pesado.",
+      "A empatia é o atalho mais bonito entre duas pessoas.",
+      "Hoje é um bom dia para deixar alguém se sentir lembrado.",
+      "Cuidar de quem cuida da rotina mantém a cidade viva.",
+      "Que cada entrega carregue um pouquinho de paz."
     ];
 
-    const DEFAULT_BANNERS = {
-      8: {
-        id: "set-all",
-        icon: "💛",
-        color: "amber",
-        place: "Na garagem (Mês todo)",
-        title: "Setembro Amarelo",
-        desc: "Deixar bilhetinhos escritos à mão com frases de incentivo e agradecimento colados nos lanches ou chocolates (um gesto simples de cuidado com a saúde mental de quem trabalha na rua)."
-      }
-    };
+    const BASE_EVENTS_TEMPLATE = [
+      { key: "jan-31", month: 0, day: 31, short: "Solidar.", color: "rose", icon: "🥤", place: "Na garagem", title: "Dia da Solidariedade", desc: "Caixa térmica com garrafinhas de água gelada, isotônicos ou sucos de caixinha e pacotinhos de salgadinho/biscoito para entregadores e coletores enfrentarem o calorão." },
+      { key: "mar-08", month: 2, day: 8, short: "Mulher", color: "rose", icon: "🌷", place: "Na garagem e administração", title: "Dia da Mulher", desc: "Um mimo (bombom ou cartão) para as entregadoras mulheres e funcionárias da administração. Para doar fora: kits de absorventes e itens de higiene pessoal para abrigos de mulheres ou centros de assistência social (CRAS)." },
+      { key: "abr-04", month: 3, day: 4, short: "Animais", color: "caramel", icon: "🐾", place: "Para doar fora", title: "Dia dos Animais de Rua", desc: "Levar sacos de ração ou petiscos para um abrigo de animais ou protetor independente da sua cidade." },
+      { key: "abr-05", month: 3, day: 5, short: "Páscoa", color: "rose", icon: "🍫", place: "Na garagem e para os coletores", title: "Páscoa", desc: "Cestinhas com caixas de bombom ou saquinhos com chocolates variados para entregadores, coletores e administração." },
+      { key: "mai-10", month: 4, day: 10, short: "Mães", color: "rose", icon: "💝", place: "Na garagem e administração", title: "Dia das Mães", desc: "Lembrancinha doce para as mulheres da administração e entregadoras. Para doar fora: fraldas, roupinhas ou itens de enxoval para projetos de apoio a gestantes carentes." },
+      { key: "jun-20", month: 5, day: 20, short: "Inverno", color: "rose", icon: "☕", place: "Na garagem", title: "Início do Inverno & Campanha do Agasalho", desc: "Garrafa térmica com café quente, chá ou chocolate quente, acompanhada de bolachinhas (ótimo para as manhãs frias dos coletores e entregadores). Para doar fora: separar casacos, meias e cobertores para pontos de coleta da cidade ou abrigos de animais." },
+      { key: "jul-19", month: 6, day: 19, short: "Caridade", color: "caramel", icon: "🧺", place: "Para doar fora", title: "Dia Nacional da Caridade", desc: "Data perfeita para fazer compras no mercado e entregar cestas básicas ou itens de limpeza em uma ONG local." },
+      { key: "ago-09", month: 7, day: 9, short: "Pais", color: "rose", icon: "🧁", place: "Na garagem e administração", title: "Dia dos Pais", desc: "Um lanchinho especial ou doce para os entregadores, coletores e equipe masculina da administração." },
+      { key: "ago-19", month: 7, day: 19, short: "Rua", color: "caramel", icon: "💧", place: "Para doar fora", title: "População em Situação de Rua", desc: "Entregar água, kits de higiene (escova, pasta, sabonete) ou marmitas para projetos que atendem pessoas na rua." },
+      { key: "out-01", month: 9, day: 1, short: "Idoso", color: "caramel", icon: "🍰", place: "Para doar fora", title: "Dia do Idoso", desc: "Visitar ou deixar uma doação de fraldas geriátricas, hidratantes ou bolos para um lar de idosos da região." },
+      { key: "out-04", month: 9, day: 4, short: "Animais", color: "caramel", icon: "🐶", place: "Para doar fora", title: "Dia dos Animais", desc: "Doação de ração, produtos de limpeza ou remédios para abrigos de cães e gatos." },
+      { key: "out-12", month: 9, day: 12, short: "Crianças", color: "caramel", icon: "🧸", place: "Para doar fora", title: "Dia das Crianças", desc: "Comprar brinquedos, livros infantis ou montar saquinhos de doces para instituições infantis." },
+      { key: "nov-20", month: 10, day: 20, short: "Consc.", color: "caramel", icon: "📚", place: "Para doar fora", title: "Consciência Negra", desc: "Doar livros de autores negros para bibliotecas comunitárias ou apoiar financeiramente algum projeto cultural periférico." },
+      { key: "dez-01", month: 11, day: 1, short: "Doar", color: "caramel", icon: "💛", place: "Para doar fora", title: "Dia de Doar", desc: "Escolher uma causa que você gosta e fazer uma doação (financeira ou de mantimentos)." },
+      { key: "dez-25", month: 11, day: 25, short: "Natal", color: "rose", icon: "🎄", place: "Na garagem, coletores e administração", title: "Natal", desc: "A sua mesa especial de Natal na garagem, cestas com panetones/refrigerantes para os coletores da prefeitura e uma cesta para a administração do condomínio." }
+    ];
 
-    const STORAGE_EVENTS_KEY = "gentilezas_events_v1";
-    const STORAGE_BANNERS_KEY = "gentilezas_banners_v1";
+    function getAllowedYears() {
+      const now = new Date();
+      const realYear = now.getFullYear();
+      const realMonth = now.getMonth(); // 0 = Jan, 3 = Apr
+      const years = [realYear, realYear + 1];
+      if (realMonth < 3) {
+        years.unshift(realYear - 1);
+      }
+      return years;
+    }
+
+    const ALLOWED_YEARS = getAllowedYears();
+
+    function buildDefaultEvents() {
+      const list = [];
+      ALLOWED_YEARS.forEach((year) => {
+        BASE_EVENTS_TEMPLATE.forEach((tpl) => {
+          list.push({
+            id: `${year}-${tpl.key}`,
+            year,
+            month: tpl.month,
+            day: tpl.day,
+            short: tpl.short,
+            color: tpl.color,
+            icon: tpl.icon,
+            place: tpl.place,
+            title: tpl.title,
+            desc: tpl.desc
+          });
+        });
+      });
+      return list;
+    }
+
+    function buildDefaultBanners() {
+      const map = {};
+      ALLOWED_YEARS.forEach((year) => {
+        map[`${year}-8`] = {
+          id: `set-all-${year}`,
+          icon: "💛",
+          color: "amber",
+          place: "Na garagem (Mês todo)",
+          title: "Setembro Amarelo",
+          desc: "Deixar bilhetinhos escritos à mão com frases de incentivo e agradecimento colados nos lanches ou chocolates (um gesto simples de cuidado com a saúde mental de quem trabalha na rua)."
+        };
+      });
+      return map;
+    }
+
+    const STORAGE_EVENTS_KEY = "gentilezas_events_v2";
+    const STORAGE_BANNERS_KEY = "gentilezas_banners_v2";
     const STORAGE_DONE_KEY = "gentilezas_done";
+    const STORAGE_QUOTE_KEY = "gentilezas_quote_idx";
 
     function loadEvents() {
       const saved = localStorage.getItem(STORAGE_EVENTS_KEY);
@@ -1008,8 +954,21 @@
           if (Array.isArray(parsed)) return parsed;
         } catch (e) {}
       }
-      localStorage.setItem(STORAGE_EVENTS_KEY, JSON.stringify(DEFAULT_EVENTS));
-      return JSON.parse(JSON.stringify(DEFAULT_EVENTS));
+      // Migrate v1 events (assumed 2026) if present
+      const v1 = localStorage.getItem("gentilezas_events_v1");
+      if (v1) {
+        try {
+          const parsedV1 = JSON.parse(v1);
+          if (Array.isArray(parsedV1)) {
+            const migrated = parsedV1.map(e => ({ ...e, year: e.year || 2026 }));
+            localStorage.setItem(STORAGE_EVENTS_KEY, JSON.stringify(migrated));
+            return migrated;
+          }
+        } catch (e) {}
+      }
+      const defaults = buildDefaultEvents();
+      localStorage.setItem(STORAGE_EVENTS_KEY, JSON.stringify(defaults));
+      return defaults;
     }
 
     function loadBanners() {
@@ -1020,18 +979,38 @@
           if (parsed && typeof parsed === "object") return parsed;
         } catch (e) {}
       }
-      localStorage.setItem(STORAGE_BANNERS_KEY, JSON.stringify(DEFAULT_BANNERS));
-      return JSON.parse(JSON.stringify(DEFAULT_BANNERS));
+      const defaults = buildDefaultBanners();
+      localStorage.setItem(STORAGE_BANNERS_KEY, JSON.stringify(defaults));
+      return defaults;
     }
 
     let events = loadEvents();
     let banners = loadBanners();
     let doneIds = JSON.parse(localStorage.getItem(STORAGE_DONE_KEY) || "[]");
-    let currentMonth = new Date().getFullYear() === 2026 ? new Date().getMonth() : 0;
+
+    const now = new Date();
+    const initialYear = ALLOWED_YEARS.includes(now.getFullYear()) ? now.getFullYear() : ALLOWED_YEARS[0];
+    let currentYear = initialYear;
+    let currentMonth = now.getMonth();
+
+    let quoteIndex = parseInt(localStorage.getItem(STORAGE_QUOTE_KEY) || "0", 10);
+    if (isNaN(quoteIndex) || quoteIndex < 0) quoteIndex = 0;
+
+    function applyQuote(idx) {
+      quoteIndex = ((idx % KINDNESS_QUOTES.length) + KINDNESS_QUOTES.length) % KINDNESS_QUOTES.length;
+      localStorage.setItem(STORAGE_QUOTE_KEY, String(quoteIndex));
+      document.getElementById("header-quote").textContent = KINDNESS_QUOTES[quoteIndex];
+    }
+
+    function cycleQuote() {
+      applyQuote(quoteIndex + 1);
+    }
+
+    document.getElementById("gift-quote-btn").onclick = cycleQuote;
 
     let activeEvent = null;
     let activeIsBanner = false;
-    let editingMode = "view"; // 'view' | 'edit' | 'create'
+    let editingMode = "view";
     let createTargetDay = null;
     let selectedColor = "rose";
     let pendingDeleteId = null;
@@ -1039,15 +1018,9 @@
     let longPressTimer = null;
     let longPressTriggered = false;
 
-    function saveEvents() {
-      localStorage.setItem(STORAGE_EVENTS_KEY, JSON.stringify(events));
-    }
-    function saveBanners() {
-      localStorage.setItem(STORAGE_BANNERS_KEY, JSON.stringify(banners));
-    }
-    function saveDone() {
-      localStorage.setItem(STORAGE_DONE_KEY, JSON.stringify(doneIds));
-    }
+    function saveEvents() { localStorage.setItem(STORAGE_EVENTS_KEY, JSON.stringify(events)); }
+    function saveBanners() { localStorage.setItem(STORAGE_BANNERS_KEY, JSON.stringify(banners)); }
+    function saveDone() { localStorage.setItem(STORAGE_DONE_KEY, JSON.stringify(doneIds)); }
 
     function setDeleteMode(on) {
       deleteMode = on;
@@ -1056,12 +1029,24 @@
 
     document.getElementById("exit-delete-btn").onclick = () => setDeleteMode(false);
 
-    function renderCalendar() {
-      const year = 2026;
-      document.getElementById("month-title").textContent = `${MONTHS[currentMonth]} ${year}`;
+    function getMonthCursorIndex() {
+      return ALLOWED_YEARS.indexOf(currentYear) * 12 + currentMonth;
+    }
 
+    function setMonthByCursorIndex(idx) {
+      const total = ALLOWED_YEARS.length * 12;
+      const wrapped = ((idx % total) + total) % total;
+      const yIdx = Math.floor(wrapped / 12);
+      currentYear = ALLOWED_YEARS[yIdx];
+      currentMonth = wrapped % 12;
+    }
+
+    function renderCalendar() {
+      document.getElementById("month-title").textContent = `${MONTHS[currentMonth]} ${currentYear}`;
+
+      const bannerKey = `${currentYear}-${currentMonth}`;
       const bannerEl = document.getElementById("month-banner");
-      const banner = banners[currentMonth];
+      const banner = banners[bannerKey];
       if (banner) {
         bannerEl.innerHTML = `<div class="banner-month"><span>${banner.icon}</span><span><strong>${banner.title} (Mês todo):</strong> toque para ver ou editar.</span></div>`;
         bannerEl.onclick = () => openViewModal(banner, true);
@@ -1070,10 +1055,10 @@
         bannerEl.onclick = null;
       }
 
-      const firstDay = new Date(year, currentMonth, 1).getDay();
-      const daysInMonth = new Date(year, currentMonth + 1, 0).getDate();
+      const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+      const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
       const monthEvents = events
-        .filter(e => e.month === currentMonth)
+        .filter(e => (e.year || 2026) === currentYear && e.month === currentMonth)
         .sort((a, b) => a.day - b.day);
 
       const grid = document.getElementById("days-grid");
@@ -1102,11 +1087,10 @@
           };
 
           const btn = document.createElement("button");
-          const colorTheme = ev.color || (ev.type === "ext" ? "caramel" : "rose");
+          const colorTheme = ev.color || "rose";
           btn.className = `day-float theme-${colorTheme} ${doneIds.includes(ev.id) ? "done" : ""}`;
           btn.innerHTML = `<span class="num">${d}</span><span class="tag">${ev.short || ev.title}</span>`;
 
-          // Long-press handling to enter iOS delete mode
           const startPress = () => {
             longPressTriggered = false;
             clearTimeout(longPressTimer);
@@ -1116,9 +1100,7 @@
               if (navigator.vibrate) navigator.vibrate(25);
             }, 520);
           };
-          const cancelPress = () => {
-            clearTimeout(longPressTimer);
-          };
+          const cancelPress = () => clearTimeout(longPressTimer);
 
           btn.addEventListener("touchstart", startPress, { passive: true });
           btn.addEventListener("touchend", cancelPress);
@@ -1133,9 +1115,8 @@
               longPressTriggered = false;
               return;
             }
-            if (deleteMode) {
-              return;
-            }
+            if (deleteMode) return;
+            cycleQuote();
             openViewModal(ev, false);
           };
 
@@ -1151,6 +1132,7 @@
               setDeleteMode(false);
               return;
             }
+            cycleQuote();
             openCreateModal(d);
           };
           cell.appendChild(emptyBtn);
@@ -1159,7 +1141,7 @@
       }
 
       const list = document.getElementById("month-list");
-      list.innerHTML = `<div class="section-title">Ações em ${MONTHS[currentMonth]}</div>`;
+      list.innerHTML = `<div class="section-title">Ações em ${MONTHS[currentMonth]} ${currentYear}</div>`;
       if (monthEvents.length === 0 && !banner) {
         list.innerHTML += `<div class="event-card" style="cursor:default;"><div class="event-icon">✨</div><div class="event-body"><div class="event-title">Mês livre</div><div class="event-desc">Toque em qualquer dia vazio do calendário acima para criar uma nova gentileza.</div></div></div>`;
       } else {
@@ -1190,14 +1172,15 @@
     function renderAll() {
       const container = document.getElementById("all-list");
       container.innerHTML = "";
-      const sorted = [...events].sort((a, b) => a.month - b.month || a.day - b.day);
-      sorted.forEach(ev => {
-        const label = `${String(ev.day).padStart(2, "0")}/${String(ev.month + 1).padStart(2, "0")}`;
+      const filtered = events
+        .filter(e => ALLOWED_YEARS.includes(e.year || 2026))
+        .sort((a, b) => (a.year || 2026) - (b.year || 2026) || a.month - b.month || a.day - b.day);
+
+      filtered.forEach(ev => {
+        const y = ev.year || 2026;
+        const label = `${String(ev.day).padStart(2, "0")}/${String(ev.month + 1).padStart(2, "0")}/${y}`;
         container.appendChild(createEventCard(ev, label, false));
       });
-      if (banners[8]) {
-        container.appendChild(createEventCard(banners[8], "Setembro", true));
-      }
     }
 
     function selectColorSwatch(color) {
@@ -1244,7 +1227,7 @@
       activeEvent = null;
       activeIsBanner = false;
       createTargetDay = day;
-      const dateStr = `${String(day).padStart(2, "0")}/${String(currentMonth + 1).padStart(2, "0")}`;
+      const dateStr = `${String(day).padStart(2, "0")}/${String(currentMonth + 1).padStart(2, "0")}/${currentYear}`;
       document.getElementById("form-heading").textContent = `Nova Gentileza (${dateStr})`;
       document.getElementById("f-icon").value = "🎁";
       document.getElementById("f-short").value = "";
@@ -1270,11 +1253,8 @@
     document.getElementById("m-close").onclick = closeModal;
     document.getElementById("m-edit-btn").onclick = openEditModal;
     document.getElementById("f-cancel").onclick = () => {
-      if (editingMode === "edit" && activeEvent) {
-        showSheetMode("view");
-      } else {
-        closeModal();
-      }
+      if (editingMode === "edit" && activeEvent) showSheetMode("view");
+      else closeModal();
     };
 
     document.getElementById("f-save").onclick = () => {
@@ -1300,44 +1280,20 @@
         activeEvent.color = selectedColor;
 
         if (activeIsBanner) {
-          banners[currentMonth] = activeEvent;
+          banners[`${currentYear}-${currentMonth}`] = activeEvent;
           saveBanners();
         } else {
           const idx = events.findIndex(e => e.id === activeEvent.id);
           if (idx !== -1) events[idx] = activeEvent;
           saveEvents();
         }
-    
-    document.getElementById("force-refresh-btn").onclick = async () => {
-      const statusEl = document.getElementById("cache-status");
-      const btnEl = document.getElementById("force-refresh-btn");
-      btnEl.disabled = true;
-      statusEl.textContent = "Limpando cache antigo...";
-      try {
-        if ("caches" in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map(k => caches.delete(k)));
-        }
-        if ("serviceWorker" in navigator) {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map(r => r.update().catch(() => {})));
-        }
-        statusEl.textContent = "Atualizando...";
-        const url = new URL(window.location.href);
-        url.searchParams.set("v", Date.now().toString());
-        window.location.replace(url.toString());
-      } catch (e) {
-        statusEl.textContent = "Recarregando...";
-        window.location.reload();
-      }
-    };
-
-    renderCalendar();
+        renderCalendar();
         renderAll();
         openViewModal(activeEvent, activeIsBanner);
       } else if (editingMode === "create" && createTargetDay !== null) {
         const newEvent = {
           id: `custom-${Date.now()}`,
+          year: currentYear,
           month: currentMonth,
           day: createTargetDay,
           short: shortLabel,
@@ -1349,32 +1305,7 @@
         };
         events.push(newEvent);
         saveEvents();
-    
-    document.getElementById("force-refresh-btn").onclick = async () => {
-      const statusEl = document.getElementById("cache-status");
-      const btnEl = document.getElementById("force-refresh-btn");
-      btnEl.disabled = true;
-      statusEl.textContent = "Limpando cache antigo...";
-      try {
-        if ("caches" in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map(k => caches.delete(k)));
-        }
-        if ("serviceWorker" in navigator) {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map(r => r.update().catch(() => {})));
-        }
-        statusEl.textContent = "Atualizando...";
-        const url = new URL(window.location.href);
-        url.searchParams.set("v", Date.now().toString());
-        window.location.replace(url.toString());
-      } catch (e) {
-        statusEl.textContent = "Recarregando...";
-        window.location.reload();
-      }
-    };
-
-    renderCalendar();
+        renderCalendar();
         renderAll();
         closeModal();
       }
@@ -1386,43 +1317,14 @@
 
     document.getElementById("m-toggle").onclick = () => {
       if (!activeEvent) return;
-      if (doneIds.includes(activeEvent.id)) {
-        doneIds = doneIds.filter(id => id !== activeEvent.id);
-      } else {
-        doneIds.push(activeEvent.id);
-      }
+      if (doneIds.includes(activeEvent.id)) doneIds = doneIds.filter(id => id !== activeEvent.id);
+      else doneIds.push(activeEvent.id);
       saveDone();
       updateModalButton();
-  
-    document.getElementById("force-refresh-btn").onclick = async () => {
-      const statusEl = document.getElementById("cache-status");
-      const btnEl = document.getElementById("force-refresh-btn");
-      btnEl.disabled = true;
-      statusEl.textContent = "Limpando cache antigo...";
-      try {
-        if ("caches" in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map(k => caches.delete(k)));
-        }
-        if ("serviceWorker" in navigator) {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map(r => r.update().catch(() => {})));
-        }
-        statusEl.textContent = "Atualizando...";
-        const url = new URL(window.location.href);
-        url.searchParams.set("v", Date.now().toString());
-        window.location.replace(url.toString());
-      } catch (e) {
-        statusEl.textContent = "Recarregando...";
-        window.location.reload();
-      }
-    };
-
-    renderCalendar();
+      renderCalendar();
       renderAll();
     };
 
-    /* Delete Confirmation Alert (iOS Order: Cancelar left, Deletar right in red) */
     function openDeleteConfirm(ev) {
       pendingDeleteId = ev.id;
       document.getElementById("del-alert-title").textContent = `Deletar "${ev.title}"?`;
@@ -1441,99 +1343,26 @@
         saveEvents();
         saveDone();
         pendingDeleteId = null;
-    
-    document.getElementById("force-refresh-btn").onclick = async () => {
-      const statusEl = document.getElementById("cache-status");
-      const btnEl = document.getElementById("force-refresh-btn");
-      btnEl.disabled = true;
-      statusEl.textContent = "Limpando cache antigo...";
-      try {
-        if ("caches" in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map(k => caches.delete(k)));
-        }
-        if ("serviceWorker" in navigator) {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map(r => r.update().catch(() => {})));
-        }
-        statusEl.textContent = "Atualizando...";
-        const url = new URL(window.location.href);
-        url.searchParams.set("v", Date.now().toString());
-        window.location.replace(url.toString());
-      } catch (e) {
-        statusEl.textContent = "Recarregando...";
-        window.location.reload();
-      }
-    };
-
-    renderCalendar();
+        renderCalendar();
         renderAll();
       }
       document.getElementById("delete-alert").classList.remove("open");
-      if (events.filter(e => e.month === currentMonth).length === 0) {
+      if (events.filter(e => (e.year || 2026) === currentYear && e.month === currentMonth).length === 0) {
         setDeleteMode(false);
       }
     };
 
     document.getElementById("prev-month").onclick = () => {
       setDeleteMode(false);
-      currentMonth = (currentMonth + 11) % 12;
-  
-    document.getElementById("force-refresh-btn").onclick = async () => {
-      const statusEl = document.getElementById("cache-status");
-      const btnEl = document.getElementById("force-refresh-btn");
-      btnEl.disabled = true;
-      statusEl.textContent = "Limpando cache antigo...";
-      try {
-        if ("caches" in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map(k => caches.delete(k)));
-        }
-        if ("serviceWorker" in navigator) {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map(r => r.update().catch(() => {})));
-        }
-        statusEl.textContent = "Atualizando...";
-        const url = new URL(window.location.href);
-        url.searchParams.set("v", Date.now().toString());
-        window.location.replace(url.toString());
-      } catch (e) {
-        statusEl.textContent = "Recarregando...";
-        window.location.reload();
-      }
-    };
-
-    renderCalendar();
+      setMonthByCursorIndex(getMonthCursorIndex() - 1);
+      cycleQuote();
+      renderCalendar();
     };
     document.getElementById("next-month").onclick = () => {
       setDeleteMode(false);
-      currentMonth = (currentMonth + 1) % 12;
-  
-    document.getElementById("force-refresh-btn").onclick = async () => {
-      const statusEl = document.getElementById("cache-status");
-      const btnEl = document.getElementById("force-refresh-btn");
-      btnEl.disabled = true;
-      statusEl.textContent = "Limpando cache antigo...";
-      try {
-        if ("caches" in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.map(k => caches.delete(k)));
-        }
-        if ("serviceWorker" in navigator) {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map(r => r.update().catch(() => {})));
-        }
-        statusEl.textContent = "Atualizando...";
-        const url = new URL(window.location.href);
-        url.searchParams.set("v", Date.now().toString());
-        window.location.replace(url.toString());
-      } catch (e) {
-        statusEl.textContent = "Recarregando...";
-        window.location.reload();
-      }
-    };
-
-    renderCalendar();
+      setMonthByCursorIndex(getMonthCursorIndex() + 1);
+      cycleQuote();
+      renderCalendar();
     };
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -1548,13 +1377,6 @@
       };
     });
 
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
-      });
-    }
-
-
     document.getElementById("force-refresh-btn").onclick = async () => {
       const statusEl = document.getElementById("cache-status");
       const btnEl = document.getElementById("force-refresh-btn");
@@ -1579,6 +1401,13 @@
       }
     };
 
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+
+    applyQuote(quoteIndex);
     renderCalendar();
     renderAll();
   </script>
