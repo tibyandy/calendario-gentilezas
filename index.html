@@ -26,6 +26,7 @@
       --text-muted: #9E8580;
       --day-muted: #D8C9C4;
       --done: #6E9E82;
+      --danger: #C94A4A;
       --shadow-float: 0 10px 22px rgba(140, 86, 79, 0.28), 0 3px 8px rgba(140, 86, 79, 0.16);
       --shadow-card: 0 6px 18px rgba(140, 86, 79, 0.08);
     }
@@ -46,6 +47,13 @@
       flex-direction: column;
       padding-bottom: calc(82px + env(safe-area-inset-bottom));
       overflow-x: hidden;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    input, textarea {
+      -webkit-user-select: text;
+      user-select: text;
     }
 
     header {
@@ -72,6 +80,33 @@
       font-size: 0.82rem;
       color: var(--text-muted);
       margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .done-edit-btn {
+      display: none;
+      padding: 7px 14px;
+      border-radius: 99px;
+      border: none;
+      background: var(--primary-dark);
+      color: #FFFFFF;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    body.delete-mode .done-edit-btn {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    body.delete-mode .header-icon {
+      display: none;
     }
 
     .header-icon {
@@ -179,14 +214,29 @@
       overflow: visible;
     }
 
-    .day-num-plain {
+    .day-empty-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
       font-size: 0.92rem;
       color: var(--day-muted);
       font-weight: 500;
-      user-select: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.14s ease;
     }
 
-    .day-float {
+    .day-empty-btn:active {
+      background: var(--accent-soft);
+      color: var(--primary-dark);
+    }
+
+    /* Floating Tile Wrapper for Jiggle + Minus Badge */
+    .day-float-wrap {
       position: absolute;
       width: 60px;
       height: 60px;
@@ -194,6 +244,22 @@
       left: 50%;
       transform: translate(-50%, -50%);
       z-index: 15;
+    }
+
+    @keyframes jiggle {
+      0%   { transform: translate(-50%, -50%) rotate(-2.2deg); }
+      50%  { transform: translate(-50%, -50%) rotate(2.2deg); }
+      100% { transform: translate(-50%, -50%) rotate(-2.2deg); }
+    }
+
+    body.delete-mode .day-float-wrap {
+      animation: jiggle 0.28s infinite ease-in-out;
+    }
+
+    .day-float {
+      position: relative;
+      width: 100%;
+      height: 100%;
       border-radius: 16px;
       border: 1.5px solid rgba(255, 255, 255, 0.85);
       background: linear-gradient(145deg, #D99B8E 0%, #B87A73 60%, #9E635C 100%);
@@ -207,6 +273,7 @@
       cursor: pointer;
       transition: transform 0.16s ease, box-shadow 0.16s ease;
       overflow: hidden;
+      -webkit-touch-callout: none;
     }
 
     .day-float::before {
@@ -221,8 +288,24 @@
       pointer-events: none;
     }
 
-    .day-float.ext {
+    /* Color themes */
+    .day-float.theme-rose {
+      background: linear-gradient(145deg, #D99B8E 0%, #B87A73 60%, #9E635C 100%);
+    }
+    .day-float.theme-caramel {
       background: linear-gradient(145deg, #E2B38D 0%, #C98E62 60%, #AE7247 100%);
+    }
+    .day-float.theme-sage {
+      background: linear-gradient(145deg, #97C2A6 0%, #6E9E82 65%, #558268 100%);
+    }
+    .day-float.theme-lavender {
+      background: linear-gradient(145deg, #BFA8D1 0%, #9B80B3 65%, #7F6396 100%);
+    }
+    .day-float.theme-amber {
+      background: linear-gradient(145deg, #E8C57B 0%, #CFA24A 65%, #B08532 100%);
+    }
+    .day-float.theme-sky {
+      background: linear-gradient(145deg, #9EC1D9 0%, #719CB8 65%, #567F9C 100%);
     }
 
     .day-float.done {
@@ -230,7 +313,7 @@
     }
 
     .day-float:active {
-      transform: translate(-50%, -50%) scale(0.92);
+      transform: scale(0.92);
     }
 
     .day-float .num {
@@ -253,6 +336,46 @@
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
+    }
+
+    /* Minus button shown in delete mode (iOS style) */
+    .minus-badge {
+      display: none;
+      position: absolute;
+      top: -7px;
+      left: -7px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #E5E5EA;
+      border: 1.5px solid #FFFFFF;
+      color: #4A3531;
+      font-size: 1rem;
+      font-weight: 900;
+      line-height: 1;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.28);
+      cursor: pointer;
+      z-index: 25;
+      padding-bottom: 2px;
+    }
+
+    body.delete-mode .minus-badge {
+      display: flex;
+    }
+
+    .delete-hint {
+      display: none;
+      text-align: center;
+      font-size: 0.76rem;
+      color: var(--primary-dark);
+      margin-top: 12px;
+      font-weight: 600;
+    }
+
+    body.delete-mode .delete-hint {
+      display: block;
     }
 
     .section-list {
@@ -369,7 +492,7 @@
       font-size: 1.3rem;
     }
 
-    /* Bottom Sheet Modal */
+    /* Bottom Sheet Modal (View & Edit) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -390,6 +513,8 @@
       background: var(--surface);
       width: 100%;
       max-width: 480px;
+      max-height: 90dvh;
+      overflow-y: auto;
       border-radius: 28px 28px 0 0;
       padding: 12px 22px calc(26px + env(safe-area-inset-bottom));
       box-shadow: 0 -10px 30px rgba(74, 53, 49, 0.22);
@@ -406,7 +531,15 @@
       height: 5px;
       border-radius: 99px;
       background: #E4D5CF;
-      margin: 0 auto 16px;
+      margin: 0 auto 14px;
+    }
+
+    .sheet-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      gap: 8px;
     }
 
     .sheet-badge {
@@ -417,7 +550,24 @@
       color: var(--primary-dark);
       font-size: 0.74rem;
       font-weight: 700;
-      margin-bottom: 8px;
+    }
+
+    .edit-pencil-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(184, 122, 115, 0.25);
+      background: var(--surface-soft);
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .edit-pencil-btn:active {
+      transform: scale(0.92);
+      background: var(--accent-soft);
     }
 
     .sheet h2 {
@@ -431,6 +581,7 @@
       line-height: 1.55;
       color: var(--text);
       margin-bottom: 20px;
+      white-space: pre-wrap;
     }
 
     .sheet-actions {
@@ -462,6 +613,141 @@
       color: var(--text);
     }
 
+    /* Form styles inside Edit/Create Sheet */
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 5px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .form-row .form-group {
+      flex: 1;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 13px;
+      border: 1.5px solid #E9DBD5;
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      background: #FFFFFF;
+    }
+
+    textarea.form-control {
+      min-height: 92px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+
+    .color-picker {
+      display: flex;
+      gap: 10px;
+      padding-top: 2px;
+    }
+
+    .color-swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2.5px solid transparent;
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .color-swatch.selected {
+      border-color: var(--text);
+      transform: scale(1.12);
+    }
+
+    /* iOS-style Alert Dialog for Deletion */
+    .alert-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 200;
+    }
+
+    .alert-backdrop.open {
+      display: flex;
+    }
+
+    .ios-alert {
+      width: 100%;
+      max-width: 280px;
+      background: rgba(255, 255, 255, 0.96);
+      border-radius: 16px;
+      overflow: hidden;
+      text-align: center;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.28);
+    }
+
+    .ios-alert-body {
+      padding: 20px 16px 18px;
+    }
+
+    .ios-alert-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #1C1C1E;
+      margin-bottom: 6px;
+    }
+
+    .ios-alert-msg {
+      font-size: 0.84rem;
+      color: #3A3A3C;
+      line-height: 1.35;
+    }
+
+    .ios-alert-buttons {
+      display: flex;
+      border-top: 0.5px solid rgba(60, 60, 67, 0.2);
+    }
+
+    .ios-alert-btn {
+      flex: 1;
+      padding: 12px 8px;
+      border: none;
+      background: transparent;
+      font-size: 1.02rem;
+      cursor: pointer;
+    }
+
+    .ios-alert-btn:first-child {
+      border-right: 0.5px solid rgba(60, 60, 67, 0.2);
+      color: #007AFF;
+      font-weight: 400;
+    }
+
+    .ios-alert-btn.destructive {
+      color: #FF3B30;
+      font-weight: 600;
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -472,7 +758,10 @@
       <h1>Calendário de Gentilezas</h1>
       <p>Pequenos gestos ao longo de 2026</p>
     </div>
-    <div class="header-icon">🎁</div>
+    <div class="header-actions">
+      <button class="done-edit-btn" id="exit-delete-btn">Concluir</button>
+      <div class="header-icon">🎁</div>
+    </div>
   </header>
 
   <main>
@@ -490,6 +779,7 @@
           <div>D</div><div>S</div><div>T</div><div>Q</div><div>Q</div><div>S</div><div>S</div>
         </div>
         <div class="days-grid" id="days-grid"></div>
+        <div class="delete-hint">Toque no "−" para remover uma data ou em "Concluir" para sair.</div>
       </div>
 
       <div class="section-list" id="month-list"></div>
@@ -507,8 +797,10 @@
         Deixar capas de chuva descartáveis baratinhas junto com os lanches faz os entregadores de moto lembrarem de você o ano inteiro.
       </div>
       <div class="tip-card">
-        <strong>📦 Como funciona este app:</strong><br/>
-        Toque em qualquer quadrado flutuante do calendário para ler os detalhes completos e marcar a ação como concluída. Suas marcações ficam salvas diretamente no seu iPhone.
+        <strong>✨ Como personalizar seu calendário:</strong><br/>
+        • <strong>Criar:</strong> toque em qualquer dia vazio para adicionar uma nova gentileza.<br/>
+        • <strong>Editar:</strong> abra uma data e toque no ícone de lápis ✏️.<br/>
+        • <strong>Excluir:</strong> segure o dedo por um instante sobre um quadrado colorido e toque no ícone <strong>−</strong>.
       </div>
     </div>
   </main>
@@ -528,15 +820,85 @@
     </button>
   </nav>
 
+  <!-- Bottom Sheet: View & Edit/Create -->
   <div class="modal-backdrop" id="modal">
     <div class="sheet">
       <div class="sheet-handle"></div>
-      <span class="sheet-badge" id="m-badge"></span>
-      <h2 id="m-title"></h2>
-      <p id="m-desc"></p>
-      <div class="sheet-actions">
-        <button class="btn-secondary" id="m-close">Fechar</button>
-        <button class="btn-primary" id="m-toggle">Marcar como feito</button>
+
+      <!-- View Mode -->
+      <div id="sheet-view-mode">
+        <div class="sheet-top-row">
+          <span class="sheet-badge" id="m-badge"></span>
+          <button class="edit-pencil-btn" id="m-edit-btn" title="Editar evento">✏️</button>
+        </div>
+        <h2 id="m-title"></h2>
+        <p id="m-desc"></p>
+        <div class="sheet-actions">
+          <button class="btn-secondary" id="m-close">Fechar</button>
+          <button class="btn-primary" id="m-toggle">Marcar como feito</button>
+        </div>
+      </div>
+
+      <!-- Edit / Create Mode -->
+      <div id="sheet-edit-mode" class="hidden">
+        <h2 id="form-heading" style="margin-bottom: 14px;">Editar Gentileza</h2>
+
+        <div class="form-row">
+          <div class="form-group" style="max-width: 90px;">
+            <label for="f-icon">Ícone</label>
+            <input type="text" id="f-icon" class="form-control" maxlength="4" placeholder="🎁" style="text-align:center; font-size:1.2rem;" />
+          </div>
+          <div class="form-group">
+            <label for="f-short">Rótulo curto (no dia)</label>
+            <input type="text" id="f-short" class="form-control" maxlength="10" placeholder="Ex: Lanche" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="f-place">Lugar / Categoria</label>
+          <input type="text" id="f-place" class="form-control" placeholder="Ex: Na garagem" />
+        </div>
+
+        <div class="form-group">
+          <label for="f-title">Título</label>
+          <input type="text" id="f-title" class="form-control" placeholder="Ex: Café da manhã especial" />
+        </div>
+
+        <div class="form-group">
+          <label for="f-desc">Descrição</label>
+          <textarea id="f-desc" class="form-control" placeholder="Escreva os detalhes da gentileza..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Cor no calendário</label>
+          <div class="color-picker" id="color-picker">
+            <button type="button" class="color-swatch" data-color="rose" style="background: linear-gradient(145deg, #D99B8E, #B87A73);" title="Rosa queimado"></button>
+            <button type="button" class="color-swatch" data-color="caramel" style="background: linear-gradient(145deg, #E2B38D, #C98E62);" title="Caramelo"></button>
+            <button type="button" class="color-swatch" data-color="sage" style="background: linear-gradient(145deg, #97C2A6, #6E9E82);" title="Verde sálvia"></button>
+            <button type="button" class="color-swatch" data-color="lavender" style="background: linear-gradient(145deg, #BFA8D1, #9B80B3);" title="Lavanda"></button>
+            <button type="button" class="color-swatch" data-color="amber" style="background: linear-gradient(145deg, #E8C57B, #CFA24A);" title="Âmbar"></button>
+            <button type="button" class="color-swatch" data-color="sky" style="background: linear-gradient(145deg, #9EC1D9, #719CB8);" title="Azul sereno"></button>
+          </div>
+        </div>
+
+        <div class="sheet-actions" style="margin-top: 18px;">
+          <button class="btn-secondary" id="f-cancel">Cancelar</button>
+          <button class="btn-primary" id="f-save">Salvar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS-style Delete Confirmation Alert (Cancelar à esquerda, Deletar em vermelho à direita) -->
+  <div class="alert-backdrop" id="delete-alert">
+    <div class="ios-alert">
+      <div class="ios-alert-body">
+        <div class="ios-alert-title" id="del-alert-title">Deletar evento?</div>
+        <div class="ios-alert-msg">Essa ação remove a data do calendário deste iPhone.</div>
+      </div>
+      <div class="ios-alert-buttons">
+        <button class="ios-alert-btn" id="del-cancel">Cancelar</button>
+        <button class="ios-alert-btn destructive" id="del-confirm">Deletar</button>
       </div>
     </div>
   </div>
@@ -547,51 +909,104 @@
       "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
     ];
 
-    const EVENTS = [
-      { id: "jan-31", month: 0, day: 31, short: "Solidar.", type: "garagem", icon: "🥤", place: "Na garagem", title: "Dia da Solidariedade", desc: "Caixa térmica com garrafinhas de água gelada, isotônicos ou sucos de caixinha e pacotinhos de salgadinho/biscoito para entregadores e coletores enfrentarem o calorão." },
-      { id: "mar-08", month: 2, day: 8, short: "Mulher", type: "garagem", icon: "🌷", place: "Na garagem e administração", title: "Dia da Mulher", desc: "Um mimo (bombom ou cartão) para as entregadoras mulheres e funcionárias da administração. Para doar fora: kits de absorventes e itens de higiene pessoal para abrigos de mulheres ou centros de assistência social (CRAS)." },
-      { id: "abr-04", month: 3, day: 4, short: "Animais", type: "ext", icon: "🐾", place: "Para doar fora", title: "Dia dos Animais de Rua", desc: "Levar sacos de ração ou petiscos para um abrigo de animais ou protetor independente da sua cidade." },
-      { id: "abr-05", month: 3, day: 5, short: "Páscoa", type: "garagem", icon: "🍫", place: "Na garagem e para os coletores", title: "Páscoa", desc: "Cestinhas com caixas de bombom ou saquinhos com chocolates variados para entregadores, coletores e administração." },
-      { id: "mai-10", month: 4, day: 10, short: "Mães", type: "garagem", icon: "💝", place: "Na garagem e administração", title: "Dia das Mães", desc: "Lembrancinha doce para as mulheres da administração e entregadoras. Para doar fora: fraldas, roupinhas ou itens de enxoval para projetos de apoio a gestantes carentes." },
-      { id: "jun-20", month: 5, day: 20, short: "Inverno", type: "garagem", icon: "☕", place: "Na garagem", title: "Início do Inverno & Campanha do Agasalho", desc: "Garrafa térmica com café quente, chá ou chocolate quente, acompanhada de bolachinhas (ótimo para as manhãs frias dos coletores e entregadores). Para doar fora: separar casacos, meias e cobertores para pontos de coleta da cidade ou abrigos de animais." },
-      { id: "jul-19", month: 6, day: 19, short: "Caridade", type: "ext", icon: "🧺", place: "Para doar fora", title: "Dia Nacional da Caridade", desc: "Data perfeita para fazer compras no mercado e entregar cestas básicas ou itens de limpeza em uma ONG local." },
-      { id: "ago-09", month: 7, day: 9, short: "Pais", type: "garagem", icon: "🧁", place: "Na garagem e administração", title: "Dia dos Pais", desc: "Um lanchinho especial ou doce para os entregadores, coletores e equipe masculina da administração." },
-      { id: "ago-19", month: 7, day: 19, short: "Rua", type: "ext", icon: "💧", place: "Para doar fora", title: "População em Situação de Rua", desc: "Entregar água, kits de higiene (escova, pasta, sabonete) ou marmitas para projetos que atendem pessoas na rua." },
-      { id: "out-01", month: 9, day: 1, short: "Idoso", type: "ext", icon: "🍰", place: "Para doar fora", title: "Dia do Idoso", desc: "Visitar ou deixar uma doação de fraldas geriátricas, hidratantes ou bolos para um lar de idosos da região." },
-      { id: "out-04", month: 9, day: 4, short: "Animais", type: "ext", icon: "🐶", place: "Para doar fora", title: "Dia dos Animais", desc: "Doação de ração, produtos de limpeza ou remédios para abrigos de cães e gatos." },
-      { id: "out-12", month: 9, day: 12, short: "Crianças", type: "ext", icon: "🧸", place: "Para doar fora", title: "Dia das Crianças", desc: "Comprar brinquedos, livros infantis ou montar saquinhos de doces para instituições infantis." },
-      { id: "nov-20", month: 10, day: 20, short: "Consc.", type: "ext", icon: "📚", place: "Para doar fora", title: "Consciência Negra", desc: "Doar livros de autores negros para bibliotecas comunitárias ou apoiar financeiramente algum projeto cultural periférico." },
-      { id: "dez-01", month: 11, day: 1, short: "Doar", type: "ext", icon: "💛", place: "Para doar fora", title: "Dia de Doar", desc: "Escolher uma causa que você gosta e fazer uma doação (financeira ou de mantimentos)." },
-      { id: "dez-25", month: 11, day: 25, short: "Natal", type: "garagem", icon: "🎄", place: "Na garagem, coletores e administração", title: "Natal", desc: "A sua mesa especial de Natal na garagem, cestas com panetones/refrigerantes para os coletores da prefeitura e uma cesta para a administração do condomínio." }
+    const DEFAULT_EVENTS = [
+      { id: "jan-31", month: 0, day: 31, short: "Solidar.", color: "rose", icon: "🥤", place: "Na garagem", title: "Dia da Solidariedade", desc: "Caixa térmica com garrafinhas de água gelada, isotônicos ou sucos de caixinha e pacotinhos de salgadinho/biscoito para entregadores e coletores enfrentarem o calorão." },
+      { id: "mar-08", month: 2, day: 8, short: "Mulher", color: "rose", icon: "🌷", place: "Na garagem e administração", title: "Dia da Mulher", desc: "Um mimo (bombom ou cartão) para as entregadoras mulheres e funcionárias da administração. Para doar fora: kits de absorventes e itens de higiene pessoal para abrigos de mulheres ou centros de assistência social (CRAS)." },
+      { id: "abr-04", month: 3, day: 4, short: "Animais", color: "caramel", icon: "🐾", place: "Para doar fora", title: "Dia dos Animais de Rua", desc: "Levar sacos de ração ou petiscos para um abrigo de animais ou protetor independente da sua cidade." },
+      { id: "abr-05", month: 3, day: 5, short: "Páscoa", color: "rose", icon: "🍫", place: "Na garagem e para os coletores", title: "Páscoa", desc: "Cestinhas com caixas de bombom ou saquinhos com chocolates variados para entregadores, coletores e administração." },
+      { id: "mai-10", month: 4, day: 10, short: "Mães", color: "rose", icon: "💝", place: "Na garagem e administração", title: "Dia das Mães", desc: "Lembrancinha doce para as mulheres da administração e entregadoras. Para doar fora: fraldas, roupinhas ou itens de enxoval para projetos de apoio a gestantes carentes." },
+      { id: "jun-20", month: 5, day: 20, short: "Inverno", color: "rose", icon: "☕", place: "Na garagem", title: "Início do Inverno & Campanha do Agasalho", desc: "Garrafa térmica com café quente, chá ou chocolate quente, acompanhada de bolachinhas (ótimo para as manhãs frias dos coletores e entregadores). Para doar fora: separar casacos, meias e cobertores para pontos de coleta da cidade ou abrigos de animais." },
+      { id: "jul-19", month: 6, day: 19, short: "Caridade", color: "caramel", icon: "🧺", place: "Para doar fora", title: "Dia Nacional da Caridade", desc: "Data perfeita para fazer compras no mercado e entregar cestas básicas ou itens de limpeza em uma ONG local." },
+      { id: "ago-09", month: 7, day: 9, short: "Pais", color: "rose", icon: "🧁", place: "Na garagem e administração", title: "Dia dos Pais", desc: "Um lanchinho especial ou doce para os entregadores, coletores e equipe masculina da administração." },
+      { id: "ago-19", month: 7, day: 19, short: "Rua", color: "caramel", icon: "💧", place: "Para doar fora", title: "População em Situação de Rua", desc: "Entregar água, kits de higiene (escova, pasta, sabonete) ou marmitas para projetos que atendem pessoas na rua." },
+      { id: "out-01", month: 9, day: 1, short: "Idoso", color: "caramel", icon: "🍰", place: "Para doar fora", title: "Dia do Idoso", desc: "Visitar ou deixar uma doação de fraldas geriátricas, hidratantes ou bolos para um lar de idosos da região." },
+      { id: "out-04", month: 9, day: 4, short: "Animais", color: "caramel", icon: "🐶", place: "Para doar fora", title: "Dia dos Animais", desc: "Doação de ração, produtos de limpeza ou remédios para abrigos de cães e gatos." },
+      { id: "out-12", month: 9, day: 12, short: "Crianças", color: "caramel", icon: "🧸", place: "Para doar fora", title: "Dia das Crianças", desc: "Comprar brinquedos, livros infantis ou montar saquinhos de doces para instituições infantis." },
+      { id: "nov-20", month: 10, day: 20, short: "Consc.", color: "caramel", icon: "📚", place: "Para doar fora", title: "Consciência Negra", desc: "Doar livros de autores negros para bibliotecas comunitárias ou apoiar financeiramente algum projeto cultural periférico." },
+      { id: "dez-01", month: 11, day: 1, short: "Doar", color: "caramel", icon: "💛", place: "Para doar fora", title: "Dia de Doar", desc: "Escolher uma causa que você gosta e fazer uma doação (financeira ou de mantimentos)." },
+      { id: "dez-25", month: 11, day: 25, short: "Natal", color: "rose", icon: "🎄", place: "Na garagem, coletores e administração", title: "Natal", desc: "A sua mesa especial de Natal na garagem, cestas com panetones/refrigerantes para os coletores da prefeitura e uma cesta para a administração do condomínio." }
     ];
 
-    const MONTH_BANNERS = {
+    const DEFAULT_BANNERS = {
       8: {
         id: "set-all",
         icon: "💛",
+        color: "amber",
         place: "Na garagem (Mês todo)",
         title: "Setembro Amarelo",
         desc: "Deixar bilhetinhos escritos à mão com frases de incentivo e agradecimento colados nos lanches ou chocolates (um gesto simples de cuidado com a saúde mental de quem trabalha na rua)."
       }
     };
 
-    let currentMonth = new Date().getFullYear() === 2026 ? new Date().getMonth() : 0;
-    let doneIds = JSON.parse(localStorage.getItem("gentilezas_done") || "[]");
-    let activeEvent = null;
+    const STORAGE_EVENTS_KEY = "gentilezas_events_v1";
+    const STORAGE_BANNERS_KEY = "gentilezas_banners_v1";
+    const STORAGE_DONE_KEY = "gentilezas_done";
 
-    function saveDone() {
-      localStorage.setItem("gentilezas_done", JSON.stringify(doneIds));
+    function loadEvents() {
+      const saved = localStorage.getItem(STORAGE_EVENTS_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) return parsed;
+        } catch (e) {}
+      }
+      localStorage.setItem(STORAGE_EVENTS_KEY, JSON.stringify(DEFAULT_EVENTS));
+      return JSON.parse(JSON.stringify(DEFAULT_EVENTS));
     }
+
+    function loadBanners() {
+      const saved = localStorage.getItem(STORAGE_BANNERS_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === "object") return parsed;
+        } catch (e) {}
+      }
+      localStorage.setItem(STORAGE_BANNERS_KEY, JSON.stringify(DEFAULT_BANNERS));
+      return JSON.parse(JSON.stringify(DEFAULT_BANNERS));
+    }
+
+    let events = loadEvents();
+    let banners = loadBanners();
+    let doneIds = JSON.parse(localStorage.getItem(STORAGE_DONE_KEY) || "[]");
+    let currentMonth = new Date().getFullYear() === 2026 ? new Date().getMonth() : 0;
+
+    let activeEvent = null;
+    let activeIsBanner = false;
+    let editingMode = "view"; // 'view' | 'edit' | 'create'
+    let createTargetDay = null;
+    let selectedColor = "rose";
+    let pendingDeleteId = null;
+    let deleteMode = false;
+    let longPressTimer = null;
+    let longPressTriggered = false;
+
+    function saveEvents() {
+      localStorage.setItem(STORAGE_EVENTS_KEY, JSON.stringify(events));
+    }
+    function saveBanners() {
+      localStorage.setItem(STORAGE_BANNERS_KEY, JSON.stringify(banners));
+    }
+    function saveDone() {
+      localStorage.setItem(STORAGE_DONE_KEY, JSON.stringify(doneIds));
+    }
+
+    function setDeleteMode(on) {
+      deleteMode = on;
+      document.body.classList.toggle("delete-mode", on);
+    }
+
+    document.getElementById("exit-delete-btn").onclick = () => setDeleteMode(false);
 
     function renderCalendar() {
       const year = 2026;
       document.getElementById("month-title").textContent = `${MONTHS[currentMonth]} ${year}`;
 
       const bannerEl = document.getElementById("month-banner");
-      const banner = MONTH_BANNERS[currentMonth];
+      const banner = banners[currentMonth];
       if (banner) {
-        bannerEl.innerHTML = `<div class="banner-month"><span>${banner.icon}</span><span><strong>${banner.title} (Mês todo):</strong> toque para ver a ação de Setembro.</span></div>`;
-        bannerEl.onclick = () => openModal(banner);
+        bannerEl.innerHTML = `<div class="banner-month"><span>${banner.icon}</span><span><strong>${banner.title} (Mês todo):</strong> toque para ver ou editar.</span></div>`;
+        bannerEl.onclick = () => openViewModal(banner, true);
       } else {
         bannerEl.innerHTML = "";
         bannerEl.onclick = null;
@@ -599,7 +1014,9 @@
 
       const firstDay = new Date(year, currentMonth, 1).getDay();
       const daysInMonth = new Date(year, currentMonth + 1, 0).getDate();
-      const monthEvents = EVENTS.filter(e => e.month === currentMonth);
+      const monthEvents = events
+        .filter(e => e.month === currentMonth)
+        .sort((a, b) => a.day - b.day);
 
       const grid = document.getElementById("days-grid");
       grid.innerHTML = "";
@@ -612,17 +1029,73 @@
         const cell = document.createElement("div");
         cell.className = "day-cell";
         const ev = monthEvents.find(e => e.day === d);
+
         if (ev) {
+          const wrap = document.createElement("div");
+          wrap.className = "day-float-wrap";
+
+          const minusBtn = document.createElement("button");
+          minusBtn.className = "minus-badge";
+          minusBtn.innerHTML = "&minus;";
+          minusBtn.setAttribute("aria-label", `Deletar ${ev.title}`);
+          minusBtn.onclick = (e) => {
+            e.stopPropagation();
+            openDeleteConfirm(ev);
+          };
+
           const btn = document.createElement("button");
-          btn.className = `day-float ${ev.type === "ext" ? "ext" : ""} ${doneIds.includes(ev.id) ? "done" : ""}`;
-          btn.innerHTML = `<span class="num">${d}</span><span class="tag">${ev.short}</span>`;
-          btn.onclick = () => openModal(ev);
-          cell.appendChild(btn);
+          const colorTheme = ev.color || (ev.type === "ext" ? "caramel" : "rose");
+          btn.className = `day-float theme-${colorTheme} ${doneIds.includes(ev.id) ? "done" : ""}`;
+          btn.innerHTML = `<span class="num">${d}</span><span class="tag">${ev.short || ev.title}</span>`;
+
+          // Long-press handling to enter iOS delete mode
+          const startPress = () => {
+            longPressTriggered = false;
+            clearTimeout(longPressTimer);
+            longPressTimer = setTimeout(() => {
+              longPressTriggered = true;
+              setDeleteMode(true);
+              if (navigator.vibrate) navigator.vibrate(25);
+            }, 520);
+          };
+          const cancelPress = () => {
+            clearTimeout(longPressTimer);
+          };
+
+          btn.addEventListener("touchstart", startPress, { passive: true });
+          btn.addEventListener("touchend", cancelPress);
+          btn.addEventListener("touchmove", cancelPress);
+          btn.addEventListener("mousedown", startPress);
+          btn.addEventListener("mouseup", cancelPress);
+          btn.addEventListener("mouseleave", cancelPress);
+          btn.addEventListener("contextmenu", (e) => e.preventDefault());
+
+          btn.onclick = () => {
+            if (longPressTriggered) {
+              longPressTriggered = false;
+              return;
+            }
+            if (deleteMode) {
+              return;
+            }
+            openViewModal(ev, false);
+          };
+
+          wrap.appendChild(minusBtn);
+          wrap.appendChild(btn);
+          cell.appendChild(wrap);
         } else {
-          const span = document.createElement("span");
-          span.className = "day-num-plain";
-          span.textContent = d;
-          cell.appendChild(span);
+          const emptyBtn = document.createElement("button");
+          emptyBtn.className = "day-empty-btn";
+          emptyBtn.textContent = d;
+          emptyBtn.onclick = () => {
+            if (deleteMode) {
+              setDeleteMode(false);
+              return;
+            }
+            openCreateModal(d);
+          };
+          cell.appendChild(emptyBtn);
         }
         grid.appendChild(cell);
       }
@@ -630,17 +1103,17 @@
       const list = document.getElementById("month-list");
       list.innerHTML = `<div class="section-title">Ações em ${MONTHS[currentMonth]}</div>`;
       if (monthEvents.length === 0 && !banner) {
-        list.innerHTML += `<div class="event-card" style="cursor:default;"><div class="event-icon">✨</div><div class="event-body"><div class="event-title">Mês livre</div><div class="event-desc">Aproveite para repor itens da garagem ou deixar capas de chuva se a previsão indicar temporal.</div></div></div>`;
+        list.innerHTML += `<div class="event-card" style="cursor:default;"><div class="event-icon">✨</div><div class="event-body"><div class="event-title">Mês livre</div><div class="event-desc">Toque em qualquer dia vazio do calendário acima para criar uma nova gentileza.</div></div></div>`;
       } else {
-        if (banner) list.appendChild(createEventCard(banner, "Mês todo"));
+        if (banner) list.appendChild(createEventCard(banner, "Mês todo", true));
         monthEvents.forEach(ev => {
           const label = `${String(ev.day).padStart(2, "0")}/${String(ev.month + 1).padStart(2, "0")}`;
-          list.appendChild(createEventCard(ev, label));
+          list.appendChild(createEventCard(ev, label, false));
         });
       }
     }
 
-    function createEventCard(ev, dateLabel) {
+    function createEventCard(ev, dateLabel, isBanner) {
       const card = document.createElement("div");
       card.className = "event-card";
       const isDone = doneIds.includes(ev.id);
@@ -652,27 +1125,81 @@
           <div class="event-desc">${ev.desc}</div>
         </div>
       `;
-      card.onclick = () => openModal(ev);
+      card.onclick = () => openViewModal(ev, isBanner);
       return card;
     }
 
     function renderAll() {
       const container = document.getElementById("all-list");
       container.innerHTML = "";
-      EVENTS.forEach(ev => {
+      const sorted = [...events].sort((a, b) => a.month - b.month || a.day - b.day);
+      sorted.forEach(ev => {
         const label = `${String(ev.day).padStart(2, "0")}/${String(ev.month + 1).padStart(2, "0")}`;
-        container.appendChild(createEventCard(ev, label));
+        container.appendChild(createEventCard(ev, label, false));
       });
-      container.appendChild(createEventCard(MONTH_BANNERS[8], "Setembro"));
+      if (banners[8]) {
+        container.appendChild(createEventCard(banners[8], "Setembro", true));
+      }
     }
 
-    function openModal(ev) {
+    function selectColorSwatch(color) {
+      selectedColor = color || "rose";
+      document.querySelectorAll(".color-swatch").forEach(sw => {
+        sw.classList.toggle("selected", sw.dataset.color === selectedColor);
+      });
+    }
+
+    document.querySelectorAll(".color-swatch").forEach(sw => {
+      sw.onclick = () => selectColorSwatch(sw.dataset.color);
+    });
+
+    function showSheetMode(mode) {
+      editingMode = mode;
+      document.getElementById("sheet-view-mode").classList.toggle("hidden", mode !== "view");
+      document.getElementById("sheet-edit-mode").classList.toggle("hidden", mode === "view");
+    }
+
+    function openViewModal(ev, isBanner) {
       activeEvent = ev;
+      activeIsBanner = isBanner;
       document.getElementById("m-badge").textContent = ev.place;
       document.getElementById("m-title").textContent = `${ev.icon} ${ev.title}`;
       document.getElementById("m-desc").textContent = ev.desc;
       updateModalButton();
+      showSheetMode("view");
       document.getElementById("modal").classList.add("open");
+    }
+
+    function openEditModal() {
+      if (!activeEvent) return;
+      document.getElementById("form-heading").textContent = "Editar Gentileza";
+      document.getElementById("f-icon").value = activeEvent.icon || "🎁";
+      document.getElementById("f-short").value = activeEvent.short || "";
+      document.getElementById("f-place").value = activeEvent.place || "";
+      document.getElementById("f-title").value = activeEvent.title || "";
+      document.getElementById("f-desc").value = activeEvent.desc || "";
+      selectColorSwatch(activeEvent.color || "rose");
+      showSheetMode("edit");
+    }
+
+    function openCreateModal(day) {
+      activeEvent = null;
+      activeIsBanner = false;
+      createTargetDay = day;
+      const dateStr = `${String(day).padStart(2, "0")}/${String(currentMonth + 1).padStart(2, "0")}`;
+      document.getElementById("form-heading").textContent = `Nova Gentileza (${dateStr})`;
+      document.getElementById("f-icon").value = "🎁";
+      document.getElementById("f-short").value = "";
+      document.getElementById("f-place").value = "";
+      document.getElementById("f-title").value = "";
+      document.getElementById("f-desc").value = "";
+      selectColorSwatch("rose");
+      showSheetMode("create");
+      document.getElementById("modal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("modal").classList.remove("open");
     }
 
     function updateModalButton() {
@@ -682,12 +1209,73 @@
       btn.classList.toggle("done", isDone);
     }
 
-    document.getElementById("m-close").onclick = () => {
-      document.getElementById("modal").classList.remove("open");
+    document.getElementById("m-close").onclick = closeModal;
+    document.getElementById("m-edit-btn").onclick = openEditModal;
+    document.getElementById("f-cancel").onclick = () => {
+      if (editingMode === "edit" && activeEvent) {
+        showSheetMode("view");
+      } else {
+        closeModal();
+      }
     };
+
+    document.getElementById("f-save").onclick = () => {
+      const icon = document.getElementById("f-icon").value.trim() || "🎁";
+      const title = document.getElementById("f-title").value.trim();
+      const shortInput = document.getElementById("f-short").value.trim();
+      const place = document.getElementById("f-place").value.trim() || "Gentileza";
+      const desc = document.getElementById("f-desc").value.trim();
+
+      if (!title) {
+        alert("Por favor, digite um título para a gentileza.");
+        return;
+      }
+
+      const shortLabel = shortInput || title.split(" ")[0].slice(0, 9);
+
+      if (editingMode === "edit" && activeEvent) {
+        activeEvent.icon = icon;
+        activeEvent.short = shortLabel;
+        activeEvent.place = place;
+        activeEvent.title = title;
+        activeEvent.desc = desc;
+        activeEvent.color = selectedColor;
+
+        if (activeIsBanner) {
+          banners[currentMonth] = activeEvent;
+          saveBanners();
+        } else {
+          const idx = events.findIndex(e => e.id === activeEvent.id);
+          if (idx !== -1) events[idx] = activeEvent;
+          saveEvents();
+        }
+        renderCalendar();
+        renderAll();
+        openViewModal(activeEvent, activeIsBanner);
+      } else if (editingMode === "create" && createTargetDay !== null) {
+        const newEvent = {
+          id: `custom-${Date.now()}`,
+          month: currentMonth,
+          day: createTargetDay,
+          short: shortLabel,
+          color: selectedColor,
+          icon,
+          place,
+          title,
+          desc
+        };
+        events.push(newEvent);
+        saveEvents();
+        renderCalendar();
+        renderAll();
+        closeModal();
+      }
+    };
+
     document.getElementById("modal").onclick = (e) => {
-      if (e.target.id === "modal") document.getElementById("modal").classList.remove("open");
+      if (e.target.id === "modal") closeModal();
     };
+
     document.getElementById("m-toggle").onclick = () => {
       if (!activeEvent) return;
       if (doneIds.includes(activeEvent.id)) {
@@ -701,17 +1289,48 @@
       renderAll();
     };
 
+    /* Delete Confirmation Alert (iOS Order: Cancelar left, Deletar right in red) */
+    function openDeleteConfirm(ev) {
+      pendingDeleteId = ev.id;
+      document.getElementById("del-alert-title").textContent = `Deletar "${ev.title}"?`;
+      document.getElementById("delete-alert").classList.add("open");
+    }
+
+    document.getElementById("del-cancel").onclick = () => {
+      pendingDeleteId = null;
+      document.getElementById("delete-alert").classList.remove("open");
+    };
+
+    document.getElementById("del-confirm").onclick = () => {
+      if (pendingDeleteId) {
+        events = events.filter(e => e.id !== pendingDeleteId);
+        doneIds = doneIds.filter(id => id !== pendingDeleteId);
+        saveEvents();
+        saveDone();
+        pendingDeleteId = null;
+        renderCalendar();
+        renderAll();
+      }
+      document.getElementById("delete-alert").classList.remove("open");
+      if (events.filter(e => e.month === currentMonth).length === 0) {
+        setDeleteMode(false);
+      }
+    };
+
     document.getElementById("prev-month").onclick = () => {
+      setDeleteMode(false);
       currentMonth = (currentMonth + 11) % 12;
       renderCalendar();
     };
     document.getElementById("next-month").onclick = () => {
+      setDeleteMode(false);
       currentMonth = (currentMonth + 1) % 12;
       renderCalendar();
     };
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.onclick = () => {
+        setDeleteMode(false);
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         const tab = btn.dataset.tab;
