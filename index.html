@@ -695,7 +695,7 @@
 
   <header>
     <div class="brand">
-      <h1>Calendário de Gentilezas <span class="version-pill">v5.1</span></h1>
+      <h1>Calendário de Gentilezas <span class="version-pill">v6</span></h1>
       <p id="header-quote">Pequenos gestos mudam o dia de quem está na rua.</p>
     </div>
     <div class="header-actions">
@@ -735,6 +735,14 @@
       <div class="section-title">Novidades</div>
       <div class="changelog-card">
         <div class="changelog-item">
+          <div class="changelog-ver">v6</div>
+          <ul>
+            <li>Eventos diários e mensais agora são recorrentes todos os anos (sem precisar recadastrar por ano).</li>
+            <li>A marcação de <strong>feito</strong> passou a ser vinculada a cada ano (ex.: <code>id:ano</code>).</li>
+            <li>Exportação v6 atualizada para refletir eventos recorrentes.</li>
+          </ul>
+        </div>
+        <div class="changelog-item">
           <div class="changelog-ver">v5.1</div>
           <ul>
             <li>Criar evento do mês inteiro clicando no nome do mês.</li>
@@ -773,7 +781,7 @@
       </div>
       <div class="cache-footer">
         <div>
-          <div><strong>Versão atual:</strong> v5.1 (cache local)</div>
+          <div><strong>Versão atual:</strong> v6 (cache local)</div>
           <div id="cache-status">Suas datas salvas são preservadas.</div>
         </div>
         <button type="button" class="refresh-cache-btn" id="force-refresh-btn">🔄 Atualizar app</button>
@@ -981,10 +989,63 @@
       return map;
     }
 
-    const STORAGE_EVENTS_KEY = "gentilezas_events_v2";
-    const STORAGE_BANNERS_KEY = "gentilezas_banners_v2";
-    const STORAGE_DONE_KEY = "gentilezas_done";
+    const STORAGE_EVENTS_KEY = "gentilezas_events_v3";
+    const STORAGE_BANNERS_KEY = "gentilezas_banners_v3";
+    const STORAGE_DONE_KEY = "gentilezas_done_v2";
     const STORAGE_QUOTE_KEY = "gentilezas_quote_idx";
+
+    function isDoneInYear(eventId, year) {
+      const entry = doneMap[eventId];
+      if (Array.isArray(entry)) return entry.includes(year);
+      return false;
+    }
+
+    function getDoneYears(eventId) {
+      const entry = doneMap[eventId];
+      if (!Array.isArray(entry)) return [];
+      return [...entry].sort((a, b) => a - b);
+    }
+
+    function toggleDoneInYear(eventId, year) {
+      const current = Array.isArray(doneMap[eventId]) ? [...doneMap[eventId]] : [];
+      const idx = current.indexOf(year);
+      if (idx >= 0) current.splice(idx, 1);
+      else current.push(year);
+      if (current.length === 0) delete doneMap[eventId];
+      else doneMap[eventId] = current.sort((a, b) => a - b);
+    }
+
+    function removeDoneForEvent(eventId) {
+      delete doneMap[eventId];
+    }
+
+    function buildDefaultEvents() {
+      return BASE_EVENTS_TEMPLATE.map((tpl) => ({
+        id: tpl.key,
+        month: tpl.month,
+        day: tpl.day,
+        short: tpl.short,
+        color: tpl.color,
+        icon: tpl.icon,
+        place: tpl.place,
+        title: tpl.title,
+        desc: tpl.desc
+      }));
+    }
+
+    function buildDefaultBanners() {
+      return {
+        "8": {
+          id: "set-all",
+          month: 8,
+          icon: "💛",
+          color: "amber",
+          place: "Na garagem (Mês todo)",
+          title: "Setembro Amarelo",
+          desc: "Deixar bilhetinhos escritos à mão com frases de incentivo e agradecimento colados nos lanches ou chocolates (um gesto simples de cuidado com a saúde mental de quem trabalha na rua)."
+        }
+      };
+    }
 
     function loadEvents() {
       const saved = localStorage.getItem(STORAGE_EVENTS_KEY);
@@ -994,12 +1055,30 @@
           if (Array.isArray(parsed)) return parsed;
         } catch (e) {}
       }
-      const v1 = localStorage.getItem("gentilezas_events_v1");
-      if (v1) {
+      // Migrate from v2 (per-year) to v3 (recurring)
+      const v2 = localStorage.getItem("gentilezas_events_v2");
+      if (v2) {
         try {
-          const parsedV1 = JSON.parse(v1);
-          if (Array.isArray(parsedV1)) {
-            const migrated = parsedV1.map(e => ({ ...e, year: e.year || 2026 }));
+          const parsedV2 = JSON.parse(v2);
+          if (Array.isArray(parsedV2)) {
+            const map = new Map();
+            parsedV2.forEach((ev) => {
+              const baseId = ev.id ? String(ev.id).replace(/^\d{4}-/, "") : `${ev.month}-${ev.day}-${ev.title}`;
+              if (!map.has(baseId)) {
+                map.set(baseId, {
+                  id: baseId,
+                  month: ev.month,
+                  day: ev.day,
+                  short: ev.short,
+                  color: ev.color,
+                  icon: ev.icon,
+                  place: ev.place,
+                  title: ev.title,
+                  desc: ev.desc
+                });
+              }
+            });
+            const migrated = Array.from(map.values());
             localStorage.setItem(STORAGE_EVENTS_KEY, JSON.stringify(migrated));
             return migrated;
           }
@@ -1018,14 +1097,73 @@
           if (parsed && typeof parsed === "object") return parsed;
         } catch (e) {}
       }
+      // Migrate from v2 (year-month keys) to v3 (month keys)
+      const v2 = localStorage.getItem("gentilezas_banners_v2");
+      if (v2) {
+        try {
+          const parsedV2 = JSON.parse(v2);
+          if (parsedV2 && typeof parsedV2 === "object") {
+            const migrated = {};
+            Object.entries(parsedV2).forEach(([key, b]) => {
+              const parts = key.split("-");
+              const m = parts.length === 2 ? parseInt(parts[1], 10) : parseInt(parts[0], 10);
+              if (!isNaN(m) && !migrated[String(m)]) {
+                migrated[String(m)] = {
+                  id: b.id ? String(b.id).replace(/-\d{4}$/, "") : `banner-${m}`,
+                  month: m,
+                  icon: b.icon,
+                  color: b.color || "amber",
+                  place: b.place,
+                  title: b.title,
+                  desc: b.desc
+                };
+              }
+            });
+            if (Object.keys(migrated).length > 0) {
+              localStorage.setItem(STORAGE_BANNERS_KEY, JSON.stringify(migrated));
+              return migrated;
+            }
+          }
+        } catch (e) {}
+      }
       const defaults = buildDefaultBanners();
       localStorage.setItem(STORAGE_BANNERS_KEY, JSON.stringify(defaults));
       return defaults;
     }
 
+    function loadDoneMap() {
+      const saved = localStorage.getItem(STORAGE_DONE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed && typeof parsed === "object") return parsed;
+        } catch (e) {}
+      }
+      // Migrate legacy doneIds array into current year
+      const legacy = localStorage.getItem("gentilezas_done");
+      const map = {};
+      if (legacy) {
+        try {
+          const arr = JSON.parse(legacy);
+          if (Array.isArray(arr)) {
+            const fallbackYear = new Date().getFullYear();
+            arr.forEach((oldId) => {
+              const match = String(oldId).match(/^(\d{4})-(.+)$/);
+              const y = match ? parseInt(match[1], 10) : fallbackYear;
+              const baseId = match ? match[2] : String(oldId).replace(/-\d{4}$/, "");
+              if (!map[baseId]) map[baseId] = [];
+              if (!map[baseId].includes(y)) map[baseId].push(y);
+            });
+          }
+        } catch (e) {}
+      }
+      localStorage.setItem(STORAGE_DONE_KEY, JSON.stringify(map));
+      return map;
+    }
+
     let events = loadEvents();
     let banners = loadBanners();
-    let doneIds = JSON.parse(localStorage.getItem(STORAGE_DONE_KEY) || "[]");
+    let doneMap = loadDoneMap();
 
     const now = new Date();
     const initialYear = ALLOWED_YEARS.includes(now.getFullYear()) ? now.getFullYear() : ALLOWED_YEARS[0];
@@ -1059,7 +1197,7 @@
 
     function saveEvents() { localStorage.setItem(STORAGE_EVENTS_KEY, JSON.stringify(events)); }
     function saveBanners() { localStorage.setItem(STORAGE_BANNERS_KEY, JSON.stringify(banners)); }
-    function saveDone() { localStorage.setItem(STORAGE_DONE_KEY, JSON.stringify(doneIds)); }
+    function saveDone() { localStorage.setItem(STORAGE_DONE_KEY, JSON.stringify(doneMap)); }
 
     function getMonthCursorIndex() {
       return ALLOWED_YEARS.indexOf(currentYear) * 12 + currentMonth;
@@ -1104,7 +1242,7 @@
     function renderCalendar() {
       document.getElementById("month-title-btn").textContent = `${MONTHS[currentMonth]} ${currentYear}`;
 
-      const bannerKey = `${currentYear}-${currentMonth}`;
+      const bannerKey = String(currentMonth);
       const bannerEl = document.getElementById("month-banner");
       const banner = banners[bannerKey];
       if (banner) {
@@ -1122,7 +1260,7 @@
       const firstDay = new Date(currentYear, currentMonth, 1).getDay();
       const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
       const monthEvents = events
-        .filter(e => (e.year || 2026) === currentYear && e.month === currentMonth)
+        .filter(e => e.month === currentMonth)
         .sort((a, b) => a.day - b.day);
 
       const grid = document.getElementById("days-grid");
@@ -1143,7 +1281,8 @@
 
           const btn = document.createElement("button");
           const colorTheme = ev.color || "rose";
-          btn.className = `day-float theme-${colorTheme} ${doneIds.includes(ev.id) ? "done" : ""}`;
+          const isDone = isDoneInYear(ev.id, currentYear);
+          btn.className = `day-float theme-${colorTheme} ${isDone ? "done" : ""}`;
           btn.innerHTML = `<span class="num">${d}</span><span class="tag">${ev.short || ev.title}</span>`;
 
           bindLongPress(
@@ -1175,18 +1314,18 @@
       if (monthEvents.length === 0 && !banner) {
         list.innerHTML += `<div class="event-card" style="cursor:default;"><div class="event-icon">✨</div><div class="event-body"><div class="event-title">Mês livre</div><div class="event-desc">Toque em um dia vazio para criar uma gentileza ou no nome do mês para criar um evento mensal.</div></div></div>`;
       } else {
-        if (banner) list.appendChild(createEventCard(banner, "Mês todo", true, bannerKey));
+        if (banner) list.appendChild(createEventCard(banner, "Mês todo", true, bannerKey, currentYear));
         monthEvents.forEach(ev => {
           const label = `${String(ev.day).padStart(2, "0")}/${String(ev.month + 1).padStart(2, "0")}`;
-          list.appendChild(createEventCard(ev, label, false, null));
+          list.appendChild(createEventCard(ev, label, false, null, currentYear));
         });
       }
     }
 
-    function createEventCard(ev, dateLabel, isBanner, bannerKey) {
+    function createEventCard(ev, dateLabel, isBanner, bannerKey, yearRef) {
       const card = document.createElement("div");
       card.className = `event-card ${isBanner ? "is-banner" : ""}`;
-      const isDone = doneIds.includes(ev.id);
+      const isDone = isDoneInYear(ev.id, yearRef || currentYear);
       card.innerHTML = `
         <div class="event-icon">${isDone ? "✅" : ev.icon}</div>
         <div class="event-body">
@@ -1210,41 +1349,38 @@
       const combined = [];
 
       Object.entries(banners).forEach(([key, b]) => {
-        const parts = key.split("-");
-        const y = parseInt(parts[0], 10);
-        const m = parseInt(parts[1], 10);
-        if (ALLOWED_YEARS.includes(y) && !isNaN(m)) {
+        const m = parseInt(key, 10);
+        if (!isNaN(m)) {
+          const doneYears = getDoneYears(b.id);
+          const feitoLabel = doneYears.length > 0 ? ` • Feito: ${doneYears.join(", ")}` : "";
           combined.push({
-            sortYear: y,
             sortMonth: m,
             sortDay: 0,
             isBanner: true,
             bannerKey: key,
             data: b,
-            dateLabel: `${MONTHS[m]} ${y} (Mês todo)`
+            dateLabel: `${MONTHS[m]} (Mês todo)${feitoLabel}`
           });
         }
       });
 
-      events
-        .filter(e => ALLOWED_YEARS.includes(e.year || 2026))
-        .forEach(ev => {
-          const y = ev.year || 2026;
-          combined.push({
-            sortYear: y,
-            sortMonth: ev.month,
-            sortDay: ev.day,
-            isBanner: false,
-            bannerKey: null,
-            data: ev,
-            dateLabel: `${String(ev.day).padStart(2, "0")}/${String(ev.month + 1).padStart(2, "0")}/${y}`
-          });
+      events.forEach(ev => {
+        const doneYears = getDoneYears(ev.id);
+        const feitoLabel = doneYears.length > 0 ? ` • Feito: ${doneYears.join(", ")}` : "";
+        combined.push({
+          sortMonth: ev.month,
+          sortDay: ev.day,
+          isBanner: false,
+          bannerKey: null,
+          data: ev,
+          dateLabel: `${String(ev.day).padStart(2, "0")}/${String(ev.month + 1).padStart(2, "0")}${feitoLabel}`
         });
+      });
 
-      combined.sort((a, b) => a.sortYear - b.sortYear || a.sortMonth - b.sortMonth || a.sortDay - b.sortDay);
+      combined.sort((a, b) => a.sortMonth - b.sortMonth || a.sortDay - b.sortDay);
 
       combined.forEach(item => {
-        container.appendChild(createEventCard(item.data, item.dateLabel, item.isBanner, item.bannerKey));
+        container.appendChild(createEventCard(item.data, item.dateLabel, item.isBanner, item.bannerKey, currentYear));
       });
     }
 
@@ -1256,39 +1392,17 @@
 
       const lines = [];
       lines.push(`Gentilezas - ${dd}/${mm}/${yyyy}`);
-      lines.push("Exportação v5.1");
+      lines.push("Exportação v6");
       lines.push("");
 
       const blocks = [];
 
-      // Group monthly banners by month (0..11) ignoring year
-      const bannerGroups = new Map();
       Object.entries(banners).forEach(([key, b]) => {
-        const [yStr, mStr] = key.split("-");
-        const y = parseInt(yStr, 10);
-        const m = parseInt(mStr, 10);
+        const m = parseInt(key, 10);
         if (isNaN(m)) return;
-        const gKey = `${m}|${(b.title || "").trim().toLowerCase()}`;
-        if (!bannerGroups.has(gKey)) {
-          bannerGroups.set(gKey, {
-            sortM: m,
-            sortD: 0,
-            isBanner: true,
-            data: b,
-            doneYears: new Set()
-          });
-        }
-        const g = bannerGroups.get(gKey);
-        if (!isNaN(y) && doneIds.includes(b.id)) {
-          g.doneYears.add(y);
-        }
-      });
-
-      bannerGroups.forEach((g) => {
-        const b = g.data;
-        const yearsArr = Array.from(g.doneYears).sort((a, b) => a - b);
+        const yearsArr = getDoneYears(b.id);
         const feitoStr = yearsArr.length > 0 ? yearsArr.join(", ") : "não";
-        const monthName = MONTHS[g.sortM];
+        const monthName = MONTHS[m];
         const blockLines = [
           `Mês: ${monthName} - ${b.icon || "💛"} ${b.title}`,
           `Feito: ${feitoStr}`,
@@ -1297,34 +1411,13 @@
           `Título: ${b.title || ""}`,
           `${(b.desc || "").trim()}`
         ];
-        blocks.push({ sortM: g.sortM, sortD: 0, text: blockLines.join("\n") });
+        blocks.push({ sortM: m, sortD: 0, text: blockLines.join("\n") });
       });
 
-      // Group daily events by month/day + title ignoring year
-      const eventGroups = new Map();
       events.forEach((ev) => {
-        const y = ev.year || 2026;
-        const gKey = `${ev.month}|${ev.day}|${(ev.title || "").trim().toLowerCase()}`;
-        if (!eventGroups.has(gKey)) {
-          eventGroups.set(gKey, {
-            sortM: ev.month,
-            sortD: ev.day,
-            isBanner: false,
-            data: ev,
-            doneYears: new Set()
-          });
-        }
-        const g = eventGroups.get(gKey);
-        if (doneIds.includes(ev.id)) {
-          g.doneYears.add(y);
-        }
-      });
-
-      eventGroups.forEach((g) => {
-        const ev = g.data;
-        const yearsArr = Array.from(g.doneYears).sort((a, b) => a - b);
+        const yearsArr = getDoneYears(ev.id);
         const feitoStr = yearsArr.length > 0 ? yearsArr.join(", ") : "não";
-        const dStr = `${String(g.sortD).padStart(2, "0")}/${String(g.sortM + 1).padStart(2, "0")}`;
+        const dStr = `${String(ev.day).padStart(2, "0")}/${String(ev.month + 1).padStart(2, "0")}`;
         const shortPart = ev.short || ev.title || "";
         const blockLines = [
           `Dia: ${dStr} - ${ev.icon || "🎁"} ${shortPart}`,
@@ -1334,7 +1427,7 @@
           `Título: ${ev.title || ""}`,
           `${(ev.desc || "").trim()}`
         ];
-        blocks.push({ sortM: g.sortM, sortD: g.sortD, text: blockLines.join("\n") });
+        blocks.push({ sortM: ev.month, sortD: ev.day, text: blockLines.join("\n") });
       });
 
       blocks.sort((a, b) => a.sortM - b.sortM || a.sortD - b.sortD);
@@ -1374,7 +1467,7 @@
     function openViewModal(ev, isBanner, bannerKey) {
       activeEvent = ev;
       activeIsBanner = isBanner;
-      activeBannerKey = bannerKey || (isBanner ? `${currentYear}-${currentMonth}` : null);
+      activeBannerKey = bannerKey || (isBanner ? String(currentMonth) : null);
       document.getElementById("m-badge").textContent = ev.place;
       document.getElementById("m-title").textContent = `${ev.icon} ${ev.title}`;
       document.getElementById("m-desc").textContent = ev.desc;
@@ -1400,7 +1493,7 @@
       activeIsBanner = false;
       activeBannerKey = null;
       createTargetDay = day;
-      const dateStr = `${String(day).padStart(2, "0")}/${String(currentMonth + 1).padStart(2, "0")}/${currentYear}`;
+      const dateStr = `${String(day).padStart(2, "0")}/${String(currentMonth + 1).padStart(2, "0")}`;
       document.getElementById("form-heading").textContent = `Nova Gentileza (${dateStr})`;
       document.getElementById("f-icon").value = "🎁";
       document.getElementById("f-short").value = "";
@@ -1413,7 +1506,7 @@
     }
 
     function openCreateBannerModal() {
-      const key = `${currentYear}-${currentMonth}`;
+      const key = String(currentMonth);
       if (banners[key]) {
         openViewModal(banners[key], true, key);
         return;
@@ -1422,7 +1515,7 @@
       activeIsBanner = true;
       activeBannerKey = key;
       createTargetDay = null;
-      document.getElementById("form-heading").textContent = `Evento de ${MONTHS[currentMonth]} ${currentYear}`;
+      document.getElementById("form-heading").textContent = `Evento de ${MONTHS[currentMonth]}`;
       document.getElementById("f-icon").value = "💛";
       document.getElementById("f-short").value = "";
       document.getElementById("f-place").value = "Na garagem (Mês todo)";
@@ -1441,8 +1534,8 @@
 
     function updateModalButton() {
       const btn = document.getElementById("m-toggle");
-      const isDone = activeEvent && doneIds.includes(activeEvent.id);
-      btn.textContent = isDone ? "✅ Concluído (Desmarcar)" : "Marcar como feito";
+      const isDone = activeEvent && isDoneInYear(activeEvent.id, currentYear);
+      btn.textContent = isDone ? `✅ Feito em ${currentYear} (Desmarcar)` : `Marcar como feito em ${currentYear}`;
       btn.classList.toggle("done", isDone);
     }
 
@@ -1476,7 +1569,7 @@
         activeEvent.color = selectedColor;
 
         if (activeIsBanner) {
-          banners[activeBannerKey || `${currentYear}-${currentMonth}`] = activeEvent;
+          banners[activeBannerKey || String(currentMonth)] = activeEvent;
           saveBanners();
         } else {
           const idx = events.findIndex(e => e.id === activeEvent.id);
@@ -1487,9 +1580,10 @@
         renderAll();
         openViewModal(activeEvent, activeIsBanner, activeBannerKey);
       } else if (editingMode === "create-banner") {
-        const key = `${currentYear}-${currentMonth}`;
+        const key = String(currentMonth);
         banners[key] = {
-          id: `banner-${currentYear}-${currentMonth}-${Date.now()}`,
+          id: `banner-${currentMonth}-${Date.now()}`,
+          month: currentMonth,
           icon,
           color: selectedColor,
           place,
@@ -1502,8 +1596,7 @@
         closeModal();
       } else if (editingMode === "create" && createTargetDay !== null) {
         const newEvent = {
-          id: `custom-${Date.now()}`,
-          year: currentYear,
+          id: `custom-${currentMonth}-${createTargetDay}-${Date.now()}`,
           month: currentMonth,
           day: createTargetDay,
           short: shortLabel,
@@ -1527,8 +1620,7 @@
 
     document.getElementById("m-toggle").onclick = () => {
       if (!activeEvent) return;
-      if (doneIds.includes(activeEvent.id)) doneIds = doneIds.filter(id => id !== activeEvent.id);
-      else doneIds.push(activeEvent.id);
+      toggleDoneInYear(activeEvent.id, currentYear);
       saveDone();
       updateModalButton();
       renderCalendar();
@@ -1538,16 +1630,16 @@
     function openDeleteConfirmEvent(ev) {
       pendingDelete = { type: "event", id: ev.id, title: ev.title };
       document.getElementById("del-alert-title").textContent = `Deletar "${ev.title}"?`;
-      document.getElementById("del-alert-msg").textContent = "Essa ação remove a data do calendário deste aparelho.";
+      document.getElementById("del-alert-msg").textContent = "Essa ação remove o evento recorrente de todos os anos.";
       document.getElementById("delete-alert").classList.add("open");
     }
 
     function openDeleteConfirmBanner(key, banner) {
-      const [yStr, mStr] = key.split("-");
-      const label = `${MONTHS[parseInt(mStr, 10)]} ${yStr}`;
+      const m = parseInt(key, 10);
+      const label = MONTHS[m] || key;
       pendingDelete = { type: "banner", key, id: banner.id, title: banner.title };
       document.getElementById("del-alert-title").textContent = `Deletar evento de ${label}?`;
-      document.getElementById("del-alert-msg").textContent = `Remover "${banner.title}" do mês inteiro.`;
+      document.getElementById("del-alert-msg").textContent = `Remover "${banner.title}" de todos os anos.`;
       document.getElementById("delete-alert").classList.add("open");
     }
 
@@ -1560,12 +1652,12 @@
       if (pendingDelete) {
         if (pendingDelete.type === "event") {
           events = events.filter(e => e.id !== pendingDelete.id);
-          doneIds = doneIds.filter(id => id !== pendingDelete.id);
+          removeDoneForEvent(pendingDelete.id);
           saveEvents();
           saveDone();
         } else if (pendingDelete.type === "banner") {
           delete banners[pendingDelete.key];
-          doneIds = doneIds.filter(id => id !== pendingDelete.id);
+          removeDoneForEvent(pendingDelete.id);
           saveBanners();
           saveDone();
         }
@@ -1628,7 +1720,7 @@
       });
     }
 
-    applyQuote(quoteIndex);
+        applyQuote(quoteIndex);
     renderCalendar();
     renderAll();
   </script>

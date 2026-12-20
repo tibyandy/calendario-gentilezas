@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gentilezas-pwa-v5.1';
+const CACHE_NAME = 'gentilezas-pwa-v6';
 const ASSETS = [
   './',
   './index.html',
