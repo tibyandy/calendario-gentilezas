@@ -748,6 +748,50 @@
       font-weight: 600;
     }
 
+
+    .version-pill {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(184, 122, 115, 0.14);
+      color: var(--primary-dark);
+      font-size: 0.68rem;
+      font-weight: 700;
+      vertical-align: middle;
+    }
+
+    .cache-footer {
+      margin-top: 18px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: var(--surface-soft);
+      border: 1px solid rgba(184, 122, 115, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .refresh-cache-btn {
+      padding: 7px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(184, 122, 115, 0.3);
+      background: #FFFFFF;
+      color: var(--primary-dark);
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .refresh-cache-btn:active {
+      transform: scale(0.96);
+      background: var(--accent-soft);
+    }
+
     .hidden { display: none !important; }
   </style>
 </head>
@@ -755,7 +799,7 @@
 
   <header>
     <div class="brand">
-      <h1>Calendário de Gentilezas</h1>
+      <h1>Calendário de Gentilezas <span class="version-pill">v3</span></h1>
       <p>Pequenos gestos ao longo de 2026</p>
     </div>
     <div class="header-actions">
@@ -801,6 +845,20 @@
         • <strong>Criar:</strong> toque em qualquer dia vazio para adicionar uma nova gentileza.<br/>
         • <strong>Editar:</strong> abra uma data e toque no ícone de lápis ✏️.<br/>
         • <strong>Excluir:</strong> segure o dedo por um instante sobre um quadrado colorido e toque no ícone <strong>−</strong>.
+        <div class="cache-footer">
+        <div>
+          <div><strong>Versão atual:</strong> v3 (cache local)</div>
+          <div id="cache-status">Suas datas salvas são preservadas.</div>
+        </div>
+        <button type="button" class="refresh-cache-btn" id="force-refresh-btn">🔄 Atualizar app</button>
+      </div>
+    </div>
+      <div class="cache-footer">
+        <div>
+          <div><strong>Versão atual:</strong> v3 (cache local)</div>
+          <div id="cache-status">Suas datas salvas são preservadas.</div>
+        </div>
+        <button type="button" class="refresh-cache-btn" id="force-refresh-btn">🔄 Atualizar app</button>
       </div>
     </div>
   </main>
@@ -1249,7 +1307,32 @@
           if (idx !== -1) events[idx] = activeEvent;
           saveEvents();
         }
-        renderCalendar();
+    
+    document.getElementById("force-refresh-btn").onclick = async () => {
+      const statusEl = document.getElementById("cache-status");
+      const btnEl = document.getElementById("force-refresh-btn");
+      btnEl.disabled = true;
+      statusEl.textContent = "Limpando cache antigo...";
+      try {
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.update().catch(() => {})));
+        }
+        statusEl.textContent = "Atualizando...";
+        const url = new URL(window.location.href);
+        url.searchParams.set("v", Date.now().toString());
+        window.location.replace(url.toString());
+      } catch (e) {
+        statusEl.textContent = "Recarregando...";
+        window.location.reload();
+      }
+    };
+
+    renderCalendar();
         renderAll();
         openViewModal(activeEvent, activeIsBanner);
       } else if (editingMode === "create" && createTargetDay !== null) {
@@ -1266,7 +1349,32 @@
         };
         events.push(newEvent);
         saveEvents();
-        renderCalendar();
+    
+    document.getElementById("force-refresh-btn").onclick = async () => {
+      const statusEl = document.getElementById("cache-status");
+      const btnEl = document.getElementById("force-refresh-btn");
+      btnEl.disabled = true;
+      statusEl.textContent = "Limpando cache antigo...";
+      try {
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.update().catch(() => {})));
+        }
+        statusEl.textContent = "Atualizando...";
+        const url = new URL(window.location.href);
+        url.searchParams.set("v", Date.now().toString());
+        window.location.replace(url.toString());
+      } catch (e) {
+        statusEl.textContent = "Recarregando...";
+        window.location.reload();
+      }
+    };
+
+    renderCalendar();
         renderAll();
         closeModal();
       }
@@ -1285,7 +1393,32 @@
       }
       saveDone();
       updateModalButton();
-      renderCalendar();
+  
+    document.getElementById("force-refresh-btn").onclick = async () => {
+      const statusEl = document.getElementById("cache-status");
+      const btnEl = document.getElementById("force-refresh-btn");
+      btnEl.disabled = true;
+      statusEl.textContent = "Limpando cache antigo...";
+      try {
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.update().catch(() => {})));
+        }
+        statusEl.textContent = "Atualizando...";
+        const url = new URL(window.location.href);
+        url.searchParams.set("v", Date.now().toString());
+        window.location.replace(url.toString());
+      } catch (e) {
+        statusEl.textContent = "Recarregando...";
+        window.location.reload();
+      }
+    };
+
+    renderCalendar();
       renderAll();
     };
 
@@ -1308,7 +1441,32 @@
         saveEvents();
         saveDone();
         pendingDeleteId = null;
-        renderCalendar();
+    
+    document.getElementById("force-refresh-btn").onclick = async () => {
+      const statusEl = document.getElementById("cache-status");
+      const btnEl = document.getElementById("force-refresh-btn");
+      btnEl.disabled = true;
+      statusEl.textContent = "Limpando cache antigo...";
+      try {
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.update().catch(() => {})));
+        }
+        statusEl.textContent = "Atualizando...";
+        const url = new URL(window.location.href);
+        url.searchParams.set("v", Date.now().toString());
+        window.location.replace(url.toString());
+      } catch (e) {
+        statusEl.textContent = "Recarregando...";
+        window.location.reload();
+      }
+    };
+
+    renderCalendar();
         renderAll();
       }
       document.getElementById("delete-alert").classList.remove("open");
@@ -1320,12 +1478,62 @@
     document.getElementById("prev-month").onclick = () => {
       setDeleteMode(false);
       currentMonth = (currentMonth + 11) % 12;
-      renderCalendar();
+  
+    document.getElementById("force-refresh-btn").onclick = async () => {
+      const statusEl = document.getElementById("cache-status");
+      const btnEl = document.getElementById("force-refresh-btn");
+      btnEl.disabled = true;
+      statusEl.textContent = "Limpando cache antigo...";
+      try {
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.update().catch(() => {})));
+        }
+        statusEl.textContent = "Atualizando...";
+        const url = new URL(window.location.href);
+        url.searchParams.set("v", Date.now().toString());
+        window.location.replace(url.toString());
+      } catch (e) {
+        statusEl.textContent = "Recarregando...";
+        window.location.reload();
+      }
+    };
+
+    renderCalendar();
     };
     document.getElementById("next-month").onclick = () => {
       setDeleteMode(false);
       currentMonth = (currentMonth + 1) % 12;
-      renderCalendar();
+  
+    document.getElementById("force-refresh-btn").onclick = async () => {
+      const statusEl = document.getElementById("cache-status");
+      const btnEl = document.getElementById("force-refresh-btn");
+      btnEl.disabled = true;
+      statusEl.textContent = "Limpando cache antigo...";
+      try {
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.update().catch(() => {})));
+        }
+        statusEl.textContent = "Atualizando...";
+        const url = new URL(window.location.href);
+        url.searchParams.set("v", Date.now().toString());
+        window.location.replace(url.toString());
+      } catch (e) {
+        statusEl.textContent = "Recarregando...";
+        window.location.reload();
+      }
+    };
+
+    renderCalendar();
     };
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -1345,6 +1553,31 @@
         navigator.serviceWorker.register("./service-worker.js").catch(() => {});
       });
     }
+
+
+    document.getElementById("force-refresh-btn").onclick = async () => {
+      const statusEl = document.getElementById("cache-status");
+      const btnEl = document.getElementById("force-refresh-btn");
+      btnEl.disabled = true;
+      statusEl.textContent = "Limpando cache antigo...";
+      try {
+        if ("caches" in window) {
+          const keys = await caches.keys();
+          await Promise.all(keys.map(k => caches.delete(k)));
+        }
+        if ("serviceWorker" in navigator) {
+          const regs = await navigator.serviceWorker.getRegistrations();
+          await Promise.all(regs.map(r => r.update().catch(() => {})));
+        }
+        statusEl.textContent = "Atualizando...";
+        const url = new URL(window.location.href);
+        url.searchParams.set("v", Date.now().toString());
+        window.location.replace(url.toString());
+      } catch (e) {
+        statusEl.textContent = "Recarregando...";
+        window.location.reload();
+      }
+    };
 
     renderCalendar();
     renderAll();
