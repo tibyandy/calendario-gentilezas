@@ -695,7 +695,7 @@
 
   <header>
     <div class="brand">
-      <h1>Calendário de Gentilezas <span class="version-pill">v5</span></h1>
+      <h1>Calendário de Gentilezas <span class="version-pill">v5.1</span></h1>
       <p id="header-quote">Pequenos gestos mudam o dia de quem está na rua.</p>
     </div>
     <div class="header-actions">
@@ -735,12 +735,12 @@
       <div class="section-title">Novidades</div>
       <div class="changelog-card">
         <div class="changelog-item">
-          <div class="changelog-ver">v5</div>
+          <div class="changelog-ver">v5.1</div>
           <ul>
             <li>Criar evento do mês inteiro clicando no nome do mês.</li>
             <li>Pressionar e segurar um dia ou o banner do mês abre direto a confirmação de exclusão.</li>
             <li>Eventos mensais (como o Setembro Amarelo) agora aparecem na Lista Anual.</li>
-            <li>Botão <strong>Exportar (.txt)</strong> na Lista Anual em formato estruturado para futuro importar.</li>
+            <li>Botão <strong>Exportar (.txt)</strong> na Lista Anual com formato legível para humanos, datas em DD/MM e agrupamento por evento (sem ano fixo).</li>
             <li>Nova aba <strong>Novidades</strong> com histórico de versões.</li>
           </ul>
         </div>
@@ -773,7 +773,7 @@
       </div>
       <div class="cache-footer">
         <div>
-          <div><strong>Versão atual:</strong> v5 (cache local)</div>
+          <div><strong>Versão atual:</strong> v5.1 (cache local)</div>
           <div id="cache-status">Suas datas salvas são preservadas.</div>
         </div>
         <button type="button" class="refresh-cache-btn" id="force-refresh-btn">🔄 Atualizar app</button>
@@ -1249,68 +1249,102 @@
     }
 
     function exportAllToTxt() {
+      const today = new Date();
+      const dd = String(today.getDate()).padStart(2, "0");
+      const mm = String(today.getMonth() + 1).padStart(2, "0");
+      const yyyy = today.getFullYear();
+
       const lines = [];
-      lines.push("# GENTILEZAS_EXPORT_V1");
-      lines.push("# Formato estruturado (pronto para futura importação)");
-      lines.push("# Campos: TIPO | ANO | MES(1-12) | DIA(0=mes inteiro) | ICONE | COR | ROTULO | LOCAL | TITULO | DESCRICAO | CONCLUIDO(0/1)");
+      lines.push(`Gentilezas - ${dd}/${mm}/${yyyy}`);
+      lines.push("Exportação v5.1");
       lines.push("");
 
-      const sanitize = (str) => String(str || "").replace(/\r?\n/g, " ").replace(/\|/g, "/").trim();
+      const blocks = [];
 
-      const rows = [];
+      // Group monthly banners by month (0..11) ignoring year
+      const bannerGroups = new Map();
       Object.entries(banners).forEach(([key, b]) => {
         const [yStr, mStr] = key.split("-");
         const y = parseInt(yStr, 10);
         const m = parseInt(mStr, 10);
-        if (!isNaN(y) && !isNaN(m)) {
-          rows.push({
-            y, m, d: 0,
-            line: [
-              "MES",
-              y,
-              m + 1,
-              0,
-              sanitize(b.icon),
-              sanitize(b.color || "amber"),
-              "",
-              sanitize(b.place),
-              sanitize(b.title),
-              sanitize(b.desc),
-              doneIds.includes(b.id) ? 1 : 0
-            ].join(" | ")
+        if (isNaN(m)) return;
+        const gKey = `${m}|${(b.title || "").trim().toLowerCase()}`;
+        if (!bannerGroups.has(gKey)) {
+          bannerGroups.set(gKey, {
+            sortM: m,
+            sortD: 0,
+            isBanner: true,
+            data: b,
+            doneYears: new Set()
           });
+        }
+        const g = bannerGroups.get(gKey);
+        if (!isNaN(y) && doneIds.includes(b.id)) {
+          g.doneYears.add(y);
         }
       });
 
-      events.forEach(ev => {
-        const y = ev.year || 2026;
-        rows.push({
-          y, m: ev.month, d: ev.day,
-          line: [
-            "DIA",
-            y,
-            ev.month + 1,
-            ev.day,
-            sanitize(ev.icon),
-            sanitize(ev.color || "rose"),
-            sanitize(ev.short),
-            sanitize(ev.place),
-            sanitize(ev.title),
-            sanitize(ev.desc),
-            doneIds.includes(ev.id) ? 1 : 0
-          ].join(" | ")
-        });
+      bannerGroups.forEach((g) => {
+        const b = g.data;
+        const yearsArr = Array.from(g.doneYears).sort((a, b) => a - b);
+        const feitoStr = yearsArr.length > 0 ? yearsArr.join(", ") : "não";
+        const monthName = MONTHS[g.sortM];
+        const blockLines = [
+          `Mês: ${monthName} - ${b.icon || "💛"} ${b.title}`,
+          `Feito: ${feitoStr}`,
+          `Cor: ${b.color || "amber"}`,
+          `Onde: ${b.place || ""}`,
+          `Título: ${b.title || ""}`,
+          `${(b.desc || "").trim()}`
+        ];
+        blocks.push({ sortM: g.sortM, sortD: 0, text: blockLines.join("\n") });
       });
 
-      rows.sort((a, b) => a.y - b.y || a.m - b.m || a.d - b.d);
-      rows.forEach(r => lines.push(r.line));
+      // Group daily events by month/day + title ignoring year
+      const eventGroups = new Map();
+      events.forEach((ev) => {
+        const y = ev.year || 2026;
+        const gKey = `${ev.month}|${ev.day}|${(ev.title || "").trim().toLowerCase()}`;
+        if (!eventGroups.has(gKey)) {
+          eventGroups.set(gKey, {
+            sortM: ev.month,
+            sortD: ev.day,
+            isBanner: false,
+            data: ev,
+            doneYears: new Set()
+          });
+        }
+        const g = eventGroups.get(gKey);
+        if (doneIds.includes(ev.id)) {
+          g.doneYears.add(y);
+        }
+      });
+
+      eventGroups.forEach((g) => {
+        const ev = g.data;
+        const yearsArr = Array.from(g.doneYears).sort((a, b) => a - b);
+        const feitoStr = yearsArr.length > 0 ? yearsArr.join(", ") : "não";
+        const dStr = `${String(g.sortD).padStart(2, "0")}/${String(g.sortM + 1).padStart(2, "0")}`;
+        const shortPart = ev.short || ev.title || "";
+        const blockLines = [
+          `Dia: ${dStr} - ${ev.icon || "🎁"} ${shortPart}`,
+          `Feito: ${feitoStr}`,
+          `Cor: ${ev.color || "rose"}`,
+          `Onde: ${ev.place || ""}`,
+          `Título: ${ev.title || ""}`,
+          `${(ev.desc || "").trim()}`
+        ];
+        blocks.push({ sortM: g.sortM, sortD: g.sortD, text: blockLines.join("\n") });
+      });
+
+      blocks.sort((a, b) => a.sortM - b.sortM || a.sortD - b.sortD);
+      lines.push(blocks.map(b => b.text).join("\n\n"));
 
       const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      const todayStr = new Date().toISOString().slice(0, 10);
       a.href = url;
-      a.download = `calendario-gentilezas-${todayStr}.txt`;
+      a.download = `calendario-gentilezas-${yyyy}-${mm}-${dd}.txt`;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
