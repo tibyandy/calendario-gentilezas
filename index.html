@@ -108,27 +108,6 @@
       flex-shrink: 0;
     }
 
-    .done-edit-btn {
-      display: none;
-      padding: 7px 14px;
-      border-radius: 99px;
-      border: none;
-      background: var(--primary-dark);
-      color: #FFFFFF;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    body.delete-mode .done-edit-btn {
-      display: inline-flex;
-      align-items: center;
-    }
-
-    body.delete-mode .header-icon {
-      display: none;
-    }
-
     .header-icon {
       width: 42px;
       height: 42px;
@@ -172,10 +151,20 @@
       padding: 0 6px;
     }
 
-    .month-title {
+    .month-title-btn {
       font-size: 1.2rem;
       font-weight: 700;
       color: var(--primary-dark);
+      background: transparent;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .month-title-btn:active {
+      background: var(--accent-soft);
     }
 
     .nav-btn {
@@ -210,6 +199,13 @@
       align-items: center;
       gap: 10px;
       cursor: pointer;
+      -webkit-touch-callout: none;
+      user-select: none;
+      transition: transform 0.14s ease;
+    }
+
+    .banner-month:active {
+      transform: scale(0.98);
     }
 
     .weekdays {
@@ -269,16 +265,6 @@
       left: 50%;
       transform: translate(-50%, -50%);
       z-index: 15;
-    }
-
-    @keyframes jiggle {
-      0%   { transform: translate(-50%, -50%) rotate(-2.2deg); }
-      50%  { transform: translate(-50%, -50%) rotate(2.2deg); }
-      100% { transform: translate(-50%, -50%) rotate(-2.2deg); }
-    }
-
-    body.delete-mode .day-float-wrap {
-      animation: jiggle 0.28s infinite ease-in-out;
     }
 
     .day-float {
@@ -345,41 +331,6 @@
       -webkit-box-orient: vertical;
     }
 
-    .minus-badge {
-      display: none;
-      position: absolute;
-      top: -7px;
-      left: -7px;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: #E5E5EA;
-      border: 1.5px solid #FFFFFF;
-      color: #4A3531;
-      font-size: 1rem;
-      font-weight: 900;
-      line-height: 1;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.28);
-      cursor: pointer;
-      z-index: 25;
-      padding-bottom: 2px;
-    }
-
-    body.delete-mode .minus-badge { display: flex; }
-
-    .delete-hint {
-      display: none;
-      text-align: center;
-      font-size: 0.76rem;
-      color: var(--primary-dark);
-      margin-top: 12px;
-      font-weight: 600;
-    }
-
-    body.delete-mode .delete-hint { display: block; }
-
     .section-list {
       margin-top: 22px;
       display: flex;
@@ -387,11 +338,39 @@
       gap: 12px;
     }
 
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
     .section-title {
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       font-weight: 700;
       color: var(--primary-dark);
       padding-left: 4px;
+    }
+
+    .export-btn {
+      padding: 7px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(184, 122, 115, 0.32);
+      background: var(--surface);
+      color: var(--primary-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 2px 6px rgba(140, 86, 79, 0.08);
+    }
+
+    .export-btn:active {
+      transform: scale(0.95);
+      background: var(--accent-soft);
     }
 
     .event-card {
@@ -404,6 +383,11 @@
       box-shadow: var(--shadow-card);
       border: 1px solid rgba(212, 154, 121, 0.14);
       cursor: pointer;
+    }
+
+    .event-card.is-banner {
+      border-color: rgba(224, 179, 82, 0.45);
+      background: linear-gradient(135deg, #FFFDF7, #FFF6E0);
     }
 
     .event-icon {
@@ -450,8 +434,37 @@
       padding: 14px;
       margin-top: 12px;
       font-size: 0.84rem;
-      line-height: 1.45;
+      line-height: 1.48;
       color: var(--text);
+    }
+
+    .changelog-card {
+      background: var(--surface);
+      border: 1px solid rgba(212, 154, 121, 0.22);
+      border-radius: 18px;
+      padding: 14px;
+      margin-top: 10px;
+      box-shadow: var(--shadow-card);
+      font-size: 0.83rem;
+      line-height: 1.48;
+      color: var(--text);
+    }
+
+    .changelog-item + .changelog-item {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(184, 122, 115, 0.14);
+    }
+
+    .changelog-ver {
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 3px;
+    }
+
+    .changelog-item ul {
+      padding-left: 18px;
+      color: var(--text-muted);
     }
 
     .cache-footer {
@@ -682,11 +695,10 @@
 
   <header>
     <div class="brand">
-      <h1>Calendário de Gentilezas <span class="version-pill">v4</span></h1>
+      <h1>Calendário de Gentilezas <span class="version-pill">v5</span></h1>
       <p id="header-quote">Pequenos gestos mudam o dia de quem está na rua.</p>
     </div>
     <div class="header-actions">
-      <button class="done-edit-btn" id="exit-delete-btn">Concluir</button>
       <button class="header-icon" id="gift-quote-btn" type="button" title="Trocar frase de gentileza" aria-label="Trocar frase de gentileza">🎁</button>
     </div>
   </header>
@@ -696,7 +708,7 @@
       <div class="calendar-card">
         <div class="month-nav">
           <button class="nav-btn" id="prev-month" aria-label="Mês anterior">‹</button>
-          <div class="month-title" id="month-title">Dezembro 2026</div>
+          <button type="button" class="month-title-btn" id="month-title-btn" title="Toque para criar ou editar o evento do mês">Dezembro 2026</button>
           <button class="nav-btn" id="next-month" aria-label="Próximo mês">›</button>
         </div>
 
@@ -706,32 +718,62 @@
           <div>D</div><div>S</div><div>T</div><div>Q</div><div>Q</div><div>S</div><div>S</div>
         </div>
         <div class="days-grid" id="days-grid"></div>
-        <div class="delete-hint">Toque no "−" para remover uma data ou em "Concluir" para sair.</div>
       </div>
 
       <div class="section-list" id="month-list"></div>
     </div>
 
     <div id="view-all" class="hidden">
-      <div class="section-title" style="margin-bottom: 10px;">Todas as Gentilezas</div>
+      <div class="section-header-row">
+        <div class="section-title">Todas as Gentilezas</div>
+        <button type="button" class="export-btn" id="export-txt-btn">📥 Exportar (.txt)</button>
+      </div>
       <div class="section-list" id="all-list" style="margin-top:0;"></div>
     </div>
 
-    <div id="view-tips" class="hidden">
-      <div class="section-title">Dicas</div>
+    <div id="view-news" class="hidden">
+      <div class="section-title">Novidades</div>
+      <div class="changelog-card">
+        <div class="changelog-item">
+          <div class="changelog-ver">v5</div>
+          <ul>
+            <li>Criar evento do mês inteiro clicando no nome do mês.</li>
+            <li>Pressionar e segurar um dia ou o banner do mês abre direto a confirmação de exclusão.</li>
+            <li>Eventos mensais (como o Setembro Amarelo) agora aparecem na Lista Anual.</li>
+            <li>Botão <strong>Exportar (.txt)</strong> na Lista Anual em formato estruturado para futuro importar.</li>
+            <li>Nova aba <strong>Novidades</strong> com histórico de versões.</li>
+          </ul>
+        </div>
+        <div class="changelog-item">
+          <div class="changelog-ver">v4</div>
+          <ul>
+            <li>30 frases de gentileza no cabeçalho (trocam ao navegar ou tocar no 🎁).</li>
+            <li>Janela dinâmica de anos (ano atual, próximo e anterior antes de abril).</li>
+          </ul>
+        </div>
+        <div class="changelog-item">
+          <div class="changelog-ver">v3</div>
+          <ul>
+            <li>Indicador de versão no topo e botão para forçar atualização do cache.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top: 20px;">Dicas</div>
       <div class="tip-card">
         <strong>🌧️ Dias de chuva muito forte:</strong><br/>
         Deixar capas de chuva descartáveis baratinhas junto com os lanches faz os entregadores de moto lembrarem de você o ano inteiro.
       </div>
       <div class="tip-card">
-        <strong>✨ Como personalizar seu calendário:</strong><br/>
-        • <strong>Criar:</strong> toque em qualquer dia vazio para adicionar uma nova gentileza.<br/>
-        • <strong>Editar:</strong> abra uma data e toque no ícone de lápis ✏️.<br/>
-        • <strong>Excluir:</strong> segure o dedo por um instante sobre um quadrado colorido e toque no ícone <strong>−</strong>.
+        <strong>✨ Como usar seu calendário:</strong><br/>
+        • <strong>Criar evento do dia:</strong> toque em qualquer dia vazio.<br/>
+        • <strong>Criar evento do mês:</strong> toque no nome do mês (ex.: <em>Dezembro 2026</em>).<br/>
+        • <strong>Editar:</strong> abra uma data ou banner e toque no ícone de lápis ✏️.<br/>
+        • <strong>Excluir:</strong> segure o dedo por um instante sobre um dia colorido ou sobre o banner do mês.
       </div>
       <div class="cache-footer">
         <div>
-          <div><strong>Versão atual:</strong> v4 (cache local)</div>
+          <div><strong>Versão atual:</strong> v5 (cache local)</div>
           <div id="cache-status">Suas datas salvas são preservadas.</div>
         </div>
         <button type="button" class="refresh-cache-btn" id="force-refresh-btn">🔄 Atualizar app</button>
@@ -748,9 +790,9 @@
       <span class="ico">📝</span>
       <span>Lista Anual</span>
     </button>
-    <button class="tab-btn" data-tab="tips">
-      <span class="ico">💡</span>
-      <span>Dicas</span>
+    <button class="tab-btn" data-tab="news">
+      <span class="ico">✨</span>
+      <span>Novidades</span>
     </button>
   </nav>
 
@@ -780,7 +822,7 @@
             <label for="f-icon">Ícone</label>
             <input type="text" id="f-icon" class="form-control" maxlength="4" placeholder="🎁" style="text-align:center; font-size:1.2rem;" />
           </div>
-          <div class="form-group">
+          <div class="form-group" id="f-short-group">
             <label for="f-short">Rótulo curto (no dia)</label>
             <input type="text" id="f-short" class="form-control" maxlength="10" placeholder="Ex: Lanche" />
           </div>
@@ -802,7 +844,7 @@
         </div>
 
         <div class="form-group">
-          <label>Cor no calendário</label>
+          <label>Cor</label>
           <div class="color-picker" id="color-picker">
             <button type="button" class="color-swatch" data-color="rose" style="background: linear-gradient(145deg, #D99B8E, #B87A73);" title="Rosa queimado"></button>
             <button type="button" class="color-swatch" data-color="caramel" style="background: linear-gradient(145deg, #E2B38D, #C98E62);" title="Caramelo"></button>
@@ -826,7 +868,7 @@
     <div class="ios-alert">
       <div class="ios-alert-body">
         <div class="ios-alert-title" id="del-alert-title">Deletar evento?</div>
-        <div class="ios-alert-msg">Essa ação remove a data do calendário deste iPhone.</div>
+        <div class="ios-alert-msg" id="del-alert-msg">Essa ação remove a data do calendário deste aparelho.</div>
       </div>
       <div class="ios-alert-buttons">
         <button class="ios-alert-btn" id="del-cancel">Cancelar</button>
@@ -856,7 +898,7 @@
       "Quem serve com calma ensina o ritmo verdadeiro do afeto.",
       "Um lanche simples pode ser o respiro que faltava no turno.",
       "Cuidar da vizinhança começa por quem atravessa a cidade por ela.",
-      "Gratitude dita em voz alta encurta qualquer distância.",
+      "Gratidão dita em voz alta encurta qualquer distância.",
       "A chuva passa; o gesto de acolher fica para o ano inteiro.",
       "Uma caixa organizada na garagem diz: 'você é bem-vindo aqui'.",
       "Ser gentil é escolher enxergar a pessoa por trás do capacete.",
@@ -895,11 +937,9 @@
     function getAllowedYears() {
       const now = new Date();
       const realYear = now.getFullYear();
-      const realMonth = now.getMonth(); // 0 = Jan, 3 = Apr
+      const realMonth = now.getMonth();
       const years = [realYear, realYear + 1];
-      if (realMonth < 3) {
-        years.unshift(realYear - 1);
-      }
+      if (realMonth < 3) years.unshift(realYear - 1);
       return years;
     }
 
@@ -954,7 +994,6 @@
           if (Array.isArray(parsed)) return parsed;
         } catch (e) {}
       }
-      // Migrate v1 events (assumed 2026) if present
       const v1 = localStorage.getItem("gentilezas_events_v1");
       if (v1) {
         try {
@@ -1010,24 +1049,17 @@
 
     let activeEvent = null;
     let activeIsBanner = false;
-    let editingMode = "view";
+    let activeBannerKey = null;
+    let editingMode = "view"; // 'view' | 'edit' | 'create' | 'create-banner'
     let createTargetDay = null;
     let selectedColor = "rose";
-    let pendingDeleteId = null;
-    let deleteMode = false;
+    let pendingDelete = null; // { type: 'event' | 'banner', id, key, title }
     let longPressTimer = null;
     let longPressTriggered = false;
 
     function saveEvents() { localStorage.setItem(STORAGE_EVENTS_KEY, JSON.stringify(events)); }
     function saveBanners() { localStorage.setItem(STORAGE_BANNERS_KEY, JSON.stringify(banners)); }
     function saveDone() { localStorage.setItem(STORAGE_DONE_KEY, JSON.stringify(doneIds)); }
-
-    function setDeleteMode(on) {
-      deleteMode = on;
-      document.body.classList.toggle("delete-mode", on);
-    }
-
-    document.getElementById("exit-delete-btn").onclick = () => setDeleteMode(false);
 
     function getMonthCursorIndex() {
       return ALLOWED_YEARS.indexOf(currentYear) * 12 + currentMonth;
@@ -1041,18 +1073,50 @@
       currentMonth = wrapped % 12;
     }
 
+    function bindLongPress(el, onLongPress, onClick) {
+      const startPress = () => {
+        longPressTriggered = false;
+        clearTimeout(longPressTimer);
+        longPressTimer = setTimeout(() => {
+          longPressTriggered = true;
+          if (navigator.vibrate) navigator.vibrate(25);
+          onLongPress();
+        }, 520);
+      };
+      const cancelPress = () => clearTimeout(longPressTimer);
+
+      el.addEventListener("touchstart", startPress, { passive: true });
+      el.addEventListener("touchend", cancelPress);
+      el.addEventListener("touchmove", cancelPress);
+      el.addEventListener("mousedown", startPress);
+      el.addEventListener("mouseup", cancelPress);
+      el.addEventListener("mouseleave", cancelPress);
+      el.addEventListener("contextmenu", (e) => e.preventDefault());
+      el.onclick = () => {
+        if (longPressTriggered) {
+          longPressTriggered = false;
+          return;
+        }
+        onClick();
+      };
+    }
+
     function renderCalendar() {
-      document.getElementById("month-title").textContent = `${MONTHS[currentMonth]} ${currentYear}`;
+      document.getElementById("month-title-btn").textContent = `${MONTHS[currentMonth]} ${currentYear}`;
 
       const bannerKey = `${currentYear}-${currentMonth}`;
       const bannerEl = document.getElementById("month-banner");
       const banner = banners[bannerKey];
       if (banner) {
-        bannerEl.innerHTML = `<div class="banner-month"><span>${banner.icon}</span><span><strong>${banner.title} (Mês todo):</strong> toque para ver ou editar.</span></div>`;
-        bannerEl.onclick = () => openViewModal(banner, true);
+        bannerEl.innerHTML = `<div class="banner-month" id="banner-month-card"><span>${banner.icon}</span><span><strong>${banner.title} (Mês todo):</strong> toque para ver ou segure para excluir.</span></div>`;
+        const bCard = document.getElementById("banner-month-card");
+        bindLongPress(
+          bCard,
+          () => openDeleteConfirmBanner(bannerKey, banner),
+          () => openViewModal(banner, true, bannerKey)
+        );
       } else {
         bannerEl.innerHTML = "";
-        bannerEl.onclick = null;
       }
 
       const firstDay = new Date(currentYear, currentMonth, 1).getDay();
@@ -1077,50 +1141,20 @@
           const wrap = document.createElement("div");
           wrap.className = "day-float-wrap";
 
-          const minusBtn = document.createElement("button");
-          minusBtn.className = "minus-badge";
-          minusBtn.innerHTML = "&minus;";
-          minusBtn.setAttribute("aria-label", `Deletar ${ev.title}`);
-          minusBtn.onclick = (e) => {
-            e.stopPropagation();
-            openDeleteConfirm(ev);
-          };
-
           const btn = document.createElement("button");
           const colorTheme = ev.color || "rose";
           btn.className = `day-float theme-${colorTheme} ${doneIds.includes(ev.id) ? "done" : ""}`;
           btn.innerHTML = `<span class="num">${d}</span><span class="tag">${ev.short || ev.title}</span>`;
 
-          const startPress = () => {
-            longPressTriggered = false;
-            clearTimeout(longPressTimer);
-            longPressTimer = setTimeout(() => {
-              longPressTriggered = true;
-              setDeleteMode(true);
-              if (navigator.vibrate) navigator.vibrate(25);
-            }, 520);
-          };
-          const cancelPress = () => clearTimeout(longPressTimer);
-
-          btn.addEventListener("touchstart", startPress, { passive: true });
-          btn.addEventListener("touchend", cancelPress);
-          btn.addEventListener("touchmove", cancelPress);
-          btn.addEventListener("mousedown", startPress);
-          btn.addEventListener("mouseup", cancelPress);
-          btn.addEventListener("mouseleave", cancelPress);
-          btn.addEventListener("contextmenu", (e) => e.preventDefault());
-
-          btn.onclick = () => {
-            if (longPressTriggered) {
-              longPressTriggered = false;
-              return;
+          bindLongPress(
+            btn,
+            () => openDeleteConfirmEvent(ev),
+            () => {
+              cycleQuote();
+              openViewModal(ev, false, null);
             }
-            if (deleteMode) return;
-            cycleQuote();
-            openViewModal(ev, false);
-          };
+          );
 
-          wrap.appendChild(minusBtn);
           wrap.appendChild(btn);
           cell.appendChild(wrap);
         } else {
@@ -1128,10 +1162,6 @@
           emptyBtn.className = "day-empty-btn";
           emptyBtn.textContent = d;
           emptyBtn.onclick = () => {
-            if (deleteMode) {
-              setDeleteMode(false);
-              return;
-            }
             cycleQuote();
             openCreateModal(d);
           };
@@ -1143,19 +1173,19 @@
       const list = document.getElementById("month-list");
       list.innerHTML = `<div class="section-title">Ações em ${MONTHS[currentMonth]} ${currentYear}</div>`;
       if (monthEvents.length === 0 && !banner) {
-        list.innerHTML += `<div class="event-card" style="cursor:default;"><div class="event-icon">✨</div><div class="event-body"><div class="event-title">Mês livre</div><div class="event-desc">Toque em qualquer dia vazio do calendário acima para criar uma nova gentileza.</div></div></div>`;
+        list.innerHTML += `<div class="event-card" style="cursor:default;"><div class="event-icon">✨</div><div class="event-body"><div class="event-title">Mês livre</div><div class="event-desc">Toque em um dia vazio para criar uma gentileza ou no nome do mês para criar um evento mensal.</div></div></div>`;
       } else {
-        if (banner) list.appendChild(createEventCard(banner, "Mês todo", true));
+        if (banner) list.appendChild(createEventCard(banner, "Mês todo", true, bannerKey));
         monthEvents.forEach(ev => {
           const label = `${String(ev.day).padStart(2, "0")}/${String(ev.month + 1).padStart(2, "0")}`;
-          list.appendChild(createEventCard(ev, label, false));
+          list.appendChild(createEventCard(ev, label, false, null));
         });
       }
     }
 
-    function createEventCard(ev, dateLabel, isBanner) {
+    function createEventCard(ev, dateLabel, isBanner, bannerKey) {
       const card = document.createElement("div");
-      card.className = "event-card";
+      card.className = `event-card ${isBanner ? "is-banner" : ""}`;
       const isDone = doneIds.includes(ev.id);
       card.innerHTML = `
         <div class="event-icon">${isDone ? "✅" : ev.icon}</div>
@@ -1165,23 +1195,129 @@
           <div class="event-desc">${ev.desc}</div>
         </div>
       `;
-      card.onclick = () => openViewModal(ev, isBanner);
+      bindLongPress(
+        card,
+        () => isBanner ? openDeleteConfirmBanner(bannerKey, ev) : openDeleteConfirmEvent(ev),
+        () => openViewModal(ev, isBanner, bannerKey)
+      );
       return card;
     }
 
     function renderAll() {
       const container = document.getElementById("all-list");
       container.innerHTML = "";
-      const filtered = events
-        .filter(e => ALLOWED_YEARS.includes(e.year || 2026))
-        .sort((a, b) => (a.year || 2026) - (b.year || 2026) || a.month - b.month || a.day - b.day);
 
-      filtered.forEach(ev => {
-        const y = ev.year || 2026;
-        const label = `${String(ev.day).padStart(2, "0")}/${String(ev.month + 1).padStart(2, "0")}/${y}`;
-        container.appendChild(createEventCard(ev, label, false));
+      const combined = [];
+
+      Object.entries(banners).forEach(([key, b]) => {
+        const parts = key.split("-");
+        const y = parseInt(parts[0], 10);
+        const m = parseInt(parts[1], 10);
+        if (ALLOWED_YEARS.includes(y) && !isNaN(m)) {
+          combined.push({
+            sortYear: y,
+            sortMonth: m,
+            sortDay: 0,
+            isBanner: true,
+            bannerKey: key,
+            data: b,
+            dateLabel: `${MONTHS[m]} ${y} (Mês todo)`
+          });
+        }
+      });
+
+      events
+        .filter(e => ALLOWED_YEARS.includes(e.year || 2026))
+        .forEach(ev => {
+          const y = ev.year || 2026;
+          combined.push({
+            sortYear: y,
+            sortMonth: ev.month,
+            sortDay: ev.day,
+            isBanner: false,
+            bannerKey: null,
+            data: ev,
+            dateLabel: `${String(ev.day).padStart(2, "0")}/${String(ev.month + 1).padStart(2, "0")}/${y}`
+          });
+        });
+
+      combined.sort((a, b) => a.sortYear - b.sortYear || a.sortMonth - b.sortMonth || a.sortDay - b.sortDay);
+
+      combined.forEach(item => {
+        container.appendChild(createEventCard(item.data, item.dateLabel, item.isBanner, item.bannerKey));
       });
     }
+
+    function exportAllToTxt() {
+      const lines = [];
+      lines.push("# GENTILEZAS_EXPORT_V1");
+      lines.push("# Formato estruturado (pronto para futura importação)");
+      lines.push("# Campos: TIPO | ANO | MES(1-12) | DIA(0=mes inteiro) | ICONE | COR | ROTULO | LOCAL | TITULO | DESCRICAO | CONCLUIDO(0/1)");
+      lines.push("");
+
+      const sanitize = (str) => String(str || "").replace(/\r?\n/g, " ").replace(/\|/g, "/").trim();
+
+      const rows = [];
+      Object.entries(banners).forEach(([key, b]) => {
+        const [yStr, mStr] = key.split("-");
+        const y = parseInt(yStr, 10);
+        const m = parseInt(mStr, 10);
+        if (!isNaN(y) && !isNaN(m)) {
+          rows.push({
+            y, m, d: 0,
+            line: [
+              "MES",
+              y,
+              m + 1,
+              0,
+              sanitize(b.icon),
+              sanitize(b.color || "amber"),
+              "",
+              sanitize(b.place),
+              sanitize(b.title),
+              sanitize(b.desc),
+              doneIds.includes(b.id) ? 1 : 0
+            ].join(" | ")
+          });
+        }
+      });
+
+      events.forEach(ev => {
+        const y = ev.year || 2026;
+        rows.push({
+          y, m: ev.month, d: ev.day,
+          line: [
+            "DIA",
+            y,
+            ev.month + 1,
+            ev.day,
+            sanitize(ev.icon),
+            sanitize(ev.color || "rose"),
+            sanitize(ev.short),
+            sanitize(ev.place),
+            sanitize(ev.title),
+            sanitize(ev.desc),
+            doneIds.includes(ev.id) ? 1 : 0
+          ].join(" | ")
+        });
+      });
+
+      rows.sort((a, b) => a.y - b.y || a.m - b.m || a.d - b.d);
+      rows.forEach(r => lines.push(r.line));
+
+      const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const todayStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `calendario-gentilezas-${todayStr}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("export-txt-btn").onclick = exportAllToTxt;
 
     function selectColorSwatch(color) {
       selectedColor = color || "rose";
@@ -1198,11 +1334,13 @@
       editingMode = mode;
       document.getElementById("sheet-view-mode").classList.toggle("hidden", mode !== "view");
       document.getElementById("sheet-edit-mode").classList.toggle("hidden", mode === "view");
+      document.getElementById("f-short-group").classList.toggle("hidden", mode === "create-banner" || (mode === "edit" && activeIsBanner));
     }
 
-    function openViewModal(ev, isBanner) {
+    function openViewModal(ev, isBanner, bannerKey) {
       activeEvent = ev;
       activeIsBanner = isBanner;
+      activeBannerKey = bannerKey || (isBanner ? `${currentYear}-${currentMonth}` : null);
       document.getElementById("m-badge").textContent = ev.place;
       document.getElementById("m-title").textContent = `${ev.icon} ${ev.title}`;
       document.getElementById("m-desc").textContent = ev.desc;
@@ -1213,19 +1351,20 @@
 
     function openEditModal() {
       if (!activeEvent) return;
-      document.getElementById("form-heading").textContent = "Editar Gentileza";
+      document.getElementById("form-heading").textContent = activeIsBanner ? "Editar Evento do Mês" : "Editar Gentileza";
       document.getElementById("f-icon").value = activeEvent.icon || "🎁";
       document.getElementById("f-short").value = activeEvent.short || "";
       document.getElementById("f-place").value = activeEvent.place || "";
       document.getElementById("f-title").value = activeEvent.title || "";
       document.getElementById("f-desc").value = activeEvent.desc || "";
-      selectColorSwatch(activeEvent.color || "rose");
+      selectColorSwatch(activeEvent.color || (activeIsBanner ? "amber" : "rose"));
       showSheetMode("edit");
     }
 
     function openCreateModal(day) {
       activeEvent = null;
       activeIsBanner = false;
+      activeBannerKey = null;
       createTargetDay = day;
       const dateStr = `${String(day).padStart(2, "0")}/${String(currentMonth + 1).padStart(2, "0")}/${currentYear}`;
       document.getElementById("form-heading").textContent = `Nova Gentileza (${dateStr})`;
@@ -1238,6 +1377,29 @@
       showSheetMode("create");
       document.getElementById("modal").classList.add("open");
     }
+
+    function openCreateBannerModal() {
+      const key = `${currentYear}-${currentMonth}`;
+      if (banners[key]) {
+        openViewModal(banners[key], true, key);
+        return;
+      }
+      activeEvent = null;
+      activeIsBanner = true;
+      activeBannerKey = key;
+      createTargetDay = null;
+      document.getElementById("form-heading").textContent = `Evento de ${MONTHS[currentMonth]} ${currentYear}`;
+      document.getElementById("f-icon").value = "💛";
+      document.getElementById("f-short").value = "";
+      document.getElementById("f-place").value = "Na garagem (Mês todo)";
+      document.getElementById("f-title").value = "";
+      document.getElementById("f-desc").value = "";
+      selectColorSwatch("amber");
+      showSheetMode("create-banner");
+      document.getElementById("modal").classList.add("open");
+    }
+
+    document.getElementById("month-title-btn").onclick = openCreateBannerModal;
 
     function closeModal() {
       document.getElementById("modal").classList.remove("open");
@@ -1261,7 +1423,7 @@
       const icon = document.getElementById("f-icon").value.trim() || "🎁";
       const title = document.getElementById("f-title").value.trim();
       const shortInput = document.getElementById("f-short").value.trim();
-      const place = document.getElementById("f-place").value.trim() || "Gentileza";
+      const place = document.getElementById("f-place").value.trim() || (editingMode === "create-banner" ? "Mês todo" : "Gentileza");
       const desc = document.getElementById("f-desc").value.trim();
 
       if (!title) {
@@ -1273,14 +1435,14 @@
 
       if (editingMode === "edit" && activeEvent) {
         activeEvent.icon = icon;
-        activeEvent.short = shortLabel;
+        if (!activeIsBanner) activeEvent.short = shortLabel;
         activeEvent.place = place;
         activeEvent.title = title;
         activeEvent.desc = desc;
         activeEvent.color = selectedColor;
 
         if (activeIsBanner) {
-          banners[`${currentYear}-${currentMonth}`] = activeEvent;
+          banners[activeBannerKey || `${currentYear}-${currentMonth}`] = activeEvent;
           saveBanners();
         } else {
           const idx = events.findIndex(e => e.id === activeEvent.id);
@@ -1289,7 +1451,21 @@
         }
         renderCalendar();
         renderAll();
-        openViewModal(activeEvent, activeIsBanner);
+        openViewModal(activeEvent, activeIsBanner, activeBannerKey);
+      } else if (editingMode === "create-banner") {
+        const key = `${currentYear}-${currentMonth}`;
+        banners[key] = {
+          id: `banner-${currentYear}-${currentMonth}-${Date.now()}`,
+          icon,
+          color: selectedColor,
+          place,
+          title,
+          desc
+        };
+        saveBanners();
+        renderCalendar();
+        renderAll();
+        closeModal();
       } else if (editingMode === "create" && createTargetDay !== null) {
         const newEvent = {
           id: `custom-${Date.now()}`,
@@ -1325,41 +1501,53 @@
       renderAll();
     };
 
-    function openDeleteConfirm(ev) {
-      pendingDeleteId = ev.id;
+    function openDeleteConfirmEvent(ev) {
+      pendingDelete = { type: "event", id: ev.id, title: ev.title };
       document.getElementById("del-alert-title").textContent = `Deletar "${ev.title}"?`;
+      document.getElementById("del-alert-msg").textContent = "Essa ação remove a data do calendário deste aparelho.";
+      document.getElementById("delete-alert").classList.add("open");
+    }
+
+    function openDeleteConfirmBanner(key, banner) {
+      const [yStr, mStr] = key.split("-");
+      const label = `${MONTHS[parseInt(mStr, 10)]} ${yStr}`;
+      pendingDelete = { type: "banner", key, id: banner.id, title: banner.title };
+      document.getElementById("del-alert-title").textContent = `Deletar evento de ${label}?`;
+      document.getElementById("del-alert-msg").textContent = `Remover "${banner.title}" do mês inteiro.`;
       document.getElementById("delete-alert").classList.add("open");
     }
 
     document.getElementById("del-cancel").onclick = () => {
-      pendingDeleteId = null;
+      pendingDelete = null;
       document.getElementById("delete-alert").classList.remove("open");
     };
 
     document.getElementById("del-confirm").onclick = () => {
-      if (pendingDeleteId) {
-        events = events.filter(e => e.id !== pendingDeleteId);
-        doneIds = doneIds.filter(id => id !== pendingDeleteId);
-        saveEvents();
-        saveDone();
-        pendingDeleteId = null;
+      if (pendingDelete) {
+        if (pendingDelete.type === "event") {
+          events = events.filter(e => e.id !== pendingDelete.id);
+          doneIds = doneIds.filter(id => id !== pendingDelete.id);
+          saveEvents();
+          saveDone();
+        } else if (pendingDelete.type === "banner") {
+          delete banners[pendingDelete.key];
+          doneIds = doneIds.filter(id => id !== pendingDelete.id);
+          saveBanners();
+          saveDone();
+        }
+        pendingDelete = null;
         renderCalendar();
         renderAll();
       }
       document.getElementById("delete-alert").classList.remove("open");
-      if (events.filter(e => (e.year || 2026) === currentYear && e.month === currentMonth).length === 0) {
-        setDeleteMode(false);
-      }
     };
 
     document.getElementById("prev-month").onclick = () => {
-      setDeleteMode(false);
       setMonthByCursorIndex(getMonthCursorIndex() - 1);
       cycleQuote();
       renderCalendar();
     };
     document.getElementById("next-month").onclick = () => {
-      setDeleteMode(false);
       setMonthByCursorIndex(getMonthCursorIndex() + 1);
       cycleQuote();
       renderCalendar();
@@ -1367,13 +1555,12 @@
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.onclick = () => {
-        setDeleteMode(false);
         document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         const tab = btn.dataset.tab;
         document.getElementById("view-calendar").classList.toggle("hidden", tab !== "calendar");
         document.getElementById("view-all").classList.toggle("hidden", tab !== "all");
-        document.getElementById("view-tips").classList.toggle("hidden", tab !== "tips");
+        document.getElementById("view-news").classList.toggle("hidden", tab !== "news");
       };
     });
 
